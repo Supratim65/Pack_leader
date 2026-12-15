@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#0B1018"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#283647" stroke-width="2"/>
+  <!-- Location Pin Frame -->
+  <path d="M32 10C21.5 10 13 18.4 13 28.8C13 41.2 26.8 52.2 30.7 55.1C31.5 55.7 32.5 55.7 33.3 55.1C37.2 52.2 51 41.2 51 28.8C51 18.4 42.5 10 32 10Z" fill="#151F2C" stroke="#FF8A00" stroke-width="2.5"/>
+  <!-- Mountain Peaks -->
+  <path d="M18 35L27.5 22L34.5 31L39 25.5L46 35H18Z" fill="#FF8A00" fill-opacity="0.22" stroke="#F5F7FA" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Winding Route -->
+  <path d="M24 38C28 36 30 33 32 30C33.5 33 36 35.5 40 38" stroke="#FF9D24" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- North Star / Compass Point -->
+  <circle cx="32" cy="17.5" r="2.2" fill="#FF8A00"/>
+</svg>

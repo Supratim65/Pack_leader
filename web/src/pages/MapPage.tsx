@@ -12,6 +12,11 @@ import { packTrackingService } from '../services/pack-tracking.service';
 import { useAuth } from '../contexts/AuthContext';
 import { PRESET_ROUTE_BUNDLES, HALT_TYPE_META, formatDuration } from '../data/indianRoutes';
 import {
+  getGeoapifyTileUrl,
+  getGeoapifyAttribution,
+  fetchCurrentLocationGeoapify,
+} from '../services/geoapify.service';
+import {
   Radio,
   Crosshair,
   Play,
@@ -20,6 +25,8 @@ import {
   Route,
   Sun,
   Moon,
+  Clock,
+  Navigation,
 } from 'lucide-react';
 
 interface MapPageProps {
@@ -63,10 +70,9 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
     if (trip?.routeSummary?.coordinates?.length) {
       return trip.routeSummary.coordinates;
     }
-    return PRESET_ROUTE_BUNDLES[2].route.coordinates; // Kolkata -> Benaras default
+    return PRESET_ROUTE_BUNDLES[2].route.coordinates;
   }, []);
 
-  // Initialize Leaflet Map
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -78,14 +84,10 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    tileLayerRef.current = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
-      }
-    ).addTo(map);
+    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl('google'), {
+      attribution: getGeoapifyAttribution(),
+      maxZoom: 19,
+    }).addTo(map);
 
     staticGroupRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
@@ -104,45 +106,42 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
 
-    const url =
-      mapStyle === 'google'
-        ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-
-    tileLayerRef.current = L.tileLayer(url, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
+    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl(mapStyle), {
+      attribution: getGeoapifyAttribution(),
       maxZoom: 19,
     }).addTo(map);
   }, [mapStyle]);
 
-  // Draw active trip route + halts + seed convoy pins
   useEffect(() => {
     const map = mapInstanceRef.current;
     const group = staticGroupRef.current;
     if (!map || !group) return;
 
     group.clearLayers();
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current.clear();
+
     const coords = getTripRouteCoords(activeTrip);
     const latLngs: [number, number][] = coords.map((c) => [c.latitude, c.longitude]);
 
+    L.polyline(latLngs, { color: '#7C2D12', weight: 8, opacity: 0.35 }).addTo(group);
     const line = L.polyline(latLngs, {
-      color: '#2563EB',
+      color: '#FF8A00',
       weight: 5,
-      opacity: 0.92,
+      opacity: 0.95,
     }).addTo(group);
 
     if (latLngs.length > 0) {
       L.marker(latLngs[0], {
         icon: L.divIcon({
-          html: `<div style="background:#10B981;color:#fff;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid #fff;white-space:nowrap;">🟢 START: ${activeTrip?.origin?.name || 'Kolkata'}</div>`,
+          html: `<div style="background:#25C47A;color:#0B1018;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid #F5F7FA;white-space:nowrap;">START: ${activeTrip?.origin?.name || 'Kolkata'}</div>`,
           iconAnchor: [40, 12],
         }),
       }).addTo(group);
 
       L.marker(latLngs[latLngs.length - 1], {
         icon: L.divIcon({
-          html: `<div style="background:#EF4444;color:#fff;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid #fff;white-space:nowrap;">🏁 END: ${activeTrip?.destination?.name || 'Benaras'}</div>`,
+          html: `<div style="background:#F04444;color:#FFFFFF;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid #F5F7FA;white-space:nowrap;">DEST: ${activeTrip?.destination?.name || 'Benaras'}</div>`,
           iconAnchor: [40, 12],
         }),
       }).addTo(group);
@@ -152,7 +151,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
       const meta = HALT_TYPE_META[h.type] || HALT_TYPE_META.lunch;
       L.marker([h.latitude, h.longitude], {
         icon: L.divIcon({
-          html: `<div style="background:#111827;color:#fff;padding:3px 8px;border-radius:14px;font-size:11px;font-weight:700;border:2px solid ${meta.color};white-space:nowrap;">${meta.emoji} ${h.name.split(' ')[0]}</div>`,
+          html: `<div style="background:#151F2C;color:#F5F7FA;padding:3px 8px;border-radius:14px;font-size:11px;font-weight:700;border:2px solid #FF8A00;white-space:nowrap;">${meta.emoji} ${h.name.split(' ')[0]}</div>`,
           iconAnchor: [30, 12],
         }),
       })
@@ -162,7 +161,6 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
 
     map.fitBounds(line.getBounds(), { padding: [45, 45] });
 
-    // Seed convoy member pins along the route
     const p1 = coords[Math.min(2, coords.length - 1)];
     const p2 = coords[Math.min(3, coords.length - 1)] || p1;
 
@@ -181,6 +179,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
         isConnected: true,
         lastUpdated: new Date().toISOString(),
         lastSeenTimestamp: Date.now(),
+        etaMinutes: 215,
       },
       {
         userId: 'demo-nav',
@@ -196,6 +195,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
         isConnected: true,
         lastUpdated: new Date().toISOString(),
         lastSeenTimestamp: Date.now(),
+        etaMinutes: 218,
       },
       {
         userId: 'demo-member',
@@ -211,6 +211,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
         isConnected: true,
         lastUpdated: new Date().toISOString(),
         lastSeenTimestamp: Date.now(),
+        etaMinutes: 221,
       },
       {
         userId: 'demo-sweeper',
@@ -226,6 +227,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
         isConnected: true,
         lastUpdated: new Date().toISOString(),
         lastSeenTimestamp: Date.now(),
+        etaMinutes: 224,
       },
     ];
 
@@ -241,20 +243,35 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
     });
   }, [activeTrip, getTripRouteCoords]);
 
-  const toggleTracking = useCallback(() => {
+  const toggleTracking = useCallback(async () => {
     if (!activeTrip || !user) return;
     if (isTracking) {
       packTrackingService.stopTracking();
       setIsTracking(false);
     } else {
       const userMember = activeTrip.members?.find((m) => m.userId === user.id);
-      const role = userMember?.role || UserRole.MEMBER;
-      packTrackingService.startTracking(activeTrip.id, { id: user.id, name: user.name }, role, isSimulating);
+      const role = userMember?.role || UserRole.LEADER;
+      await packTrackingService.startTracking(
+        activeTrip.id,
+        { id: user.id, name: user.name },
+        role,
+        false,
+        activeTrip.origin?.coordinates
+      );
       setIsTracking(true);
+      const ipLoc = await fetchCurrentLocationGeoapify();
+      if (ipLoc) {
+        mapInstanceRef.current?.flyTo([ipLoc.latitude, ipLoc.longitude], 11, { duration: 1.2 });
+      }
     }
-  }, [activeTrip, user, isTracking, isSimulating]);
+  }, [activeTrip, user, isTracking]);
 
-  // Smooth Convoy Movement Simulation
+  const handleLocateMe = async () => {
+    const ipLoc = await fetchCurrentLocationGeoapify();
+    const target = ipLoc || activeTrip?.origin?.coordinates || { latitude: 22.5726, longitude: 88.3639 };
+    mapInstanceRef.current?.flyTo([target.latitude, target.longitude], 12, { duration: 1.2 });
+  };
+
   useEffect(() => {
     let interval: any;
     if (isSimulating) {
@@ -282,10 +299,37 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
   }, [isSimulating]);
 
   useEffect(() => {
-    const unsubUpdate = packTrackingService.onPackUpdate((summary) => {
-      setPackSummary(summary);
-      updateMapMarkers(summary.members);
+    const unsubUpdate = packTrackingService.onPackUpdate((incoming) => {
+      setPackSummary((prev) => {
+        if (!prev || prev.members.length <= 1) {
+          updateMapMarkers(incoming.members);
+          return incoming;
+        }
+        const mergedMap = new Map<string, IMemberLocationState>();
+        prev.members.forEach((m) => mergedMap.set(m.userId, m));
+        incoming.members.forEach((m) => {
+          if (m.role === UserRole.LEADER) {
+            mergedMap.delete('demo-leader');
+            const oldDemo = markersRef.current.get('demo-leader');
+            if (oldDemo) {
+              oldDemo.remove();
+              markersRef.current.delete('demo-leader');
+            }
+          }
+          mergedMap.set(m.userId, m);
+        });
+        const mergedList = Array.from(mergedMap.values());
+        updateMapMarkers(mergedList);
+        return {
+          ...prev,
+          packStatus: mergedList.length > 1 ? 'tight' : incoming.packStatus,
+          totalMembersCount: mergedList.length,
+          activeMembersCount: mergedList.filter((m) => m.isConnected).length,
+          members: mergedList,
+        };
+      });
     });
+
     const unsubAlert = packTrackingService.onAlert((alert) => {
       setSeparationAlert(alert.message);
       setTimeout(() => setSeparationAlert(null), 8000);
@@ -306,20 +350,20 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
       let marker = markersRef.current.get(m.userId);
 
       const roleIcon = m.role === UserRole.LEADER ? '👑' : m.role === UserRole.SWEEPER ? '🛡️' : m.role === UserRole.NAVIGATOR ? '🧭' : '🏍️';
-      const roleColor = m.role === UserRole.LEADER ? '#00E5FF' : m.role === UserRole.SWEEPER ? '#F59E0B' : m.role === UserRole.NAVIGATOR ? '#10B981' : '#EC4899';
+      const roleColor = m.role === UserRole.LEADER ? '#FF8A00' : m.role === UserRole.SWEEPER ? '#3D83B9' : m.role === UserRole.NAVIGATOR ? '#25C47A' : '#FF9D24';
 
       const customHtmlIcon = L.divIcon({
         html: `
           <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
             <div style="
-              background: #111827; border: 3px solid ${roleColor}; border-radius: 50%;
-              width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
-              font-size: 18px; box-shadow: 0 0 15px ${roleColor}80;
+              background: #151F2C; border: 2.5px solid ${roleColor}; border-radius: 50%;
+              width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+              font-size: 17px; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
             ">${roleIcon}</div>
             <div style="
-              margin-top: 3px; background: #0F172A; border: 1px solid ${roleColor};
+              margin-top: 3px; background: #0B1018; border: 1px solid ${roleColor};
               padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: 700;
-              color: #F8FAFC; white-space: nowrap;
+              color: #F5F7FA; white-space: nowrap;
             ">${m.name.split(' ')[0]} • ${Math.round(speed || 0)} km/h</div>
           </div>
         `,
@@ -348,31 +392,32 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
   };
 
   return (
-    <div style={{ height: 'calc(100vh - 68px)', display: 'flex', position: 'relative', overflow: 'hidden' }}>
+    <div className="pl-split-map">
       {separationAlert && (
         <div style={{
           position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 1000,
-          background: 'rgba(239, 68, 68, 0.95)', color: '#FFF', padding: '12px 24px', borderRadius: 30,
-          fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 10,
+          background: 'var(--danger)', color: '#FFF', padding: '10px 20px', borderRadius: 999,
+          fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', gap: 8, boxShadow: 'var(--shadow-lg)',
         }}>
-          <AlertTriangle size={18} />
+          <AlertTriangle size={16} />
           <span>{separationAlert}</span>
         </div>
       )}
 
       {/* Map Canvas */}
-      <div style={{ flex: 1, height: '100%', position: 'relative' }}>
+      <div className="pl-split-map-canvas" style={{ flex: 1, height: '100%', position: 'relative' }}>
         <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
 
+        {/* Floating Map Toolbar */}
         <div style={{
-          position: 'absolute', top: 16, left: 16, right: 16, zIndex: 400,
+          position: 'absolute', top: 14, left: 14, right: 14, zIndex: 400,
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap',
           pointerEvents: 'none',
         }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', pointerEvents: 'auto' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', pointerEvents: 'auto' }}>
             <select
               className="input"
-              style={{ width: 250, background: '#111827', fontWeight: 600 }}
+              style={{ width: 235, background: 'var(--bg-secondary)', fontWeight: 600 }}
               value={activeTrip?.id || ''}
               onChange={(e) => {
                 const t = trips.find((item) => item.id === e.target.value);
@@ -396,90 +441,109 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
             </button>
 
             <button
+              onClick={handleLocateMe}
+              className="btn btn-secondary"
+              style={{ padding: '8px 12px', fontSize: 12 }}
+            >
+              <Crosshair size={14} color="#FF8A00" />
+              <span>My Location</span>
+            </button>
+
+            <button
               onClick={() => setIsSimulating(!isSimulating)}
               className="btn btn-secondary"
               style={{
-                padding: '8px 14px', fontSize: 12,
-                borderColor: isSimulating ? '#10B981' : '#334155',
-                background: isSimulating ? 'rgba(16, 185, 129, 0.2)' : '#111827',
-                color: isSimulating ? '#10B981' : '#F8FAFC',
+                padding: '8px 13px', fontSize: 12,
+                borderColor: isSimulating ? 'rgba(37, 196, 122, 0.5)' : 'var(--border-color)',
+                background: isSimulating ? 'var(--success-tint)' : 'var(--bg-secondary)',
+                color: isSimulating ? 'var(--success)' : 'var(--text-primary)',
               }}
             >
               <Route size={14} />
-              <span>{isSimulating ? '🟢 Convoy Moving' : '▶ Simulate Move'}</span>
+              <span>{isSimulating ? 'Convoy Moving' : 'Simulate'}</span>
             </button>
           </div>
 
           <div style={{
-            pointerEvents: 'auto', display: 'flex', background: 'rgba(17,24,39,0.92)',
-            border: '1px solid rgba(148,163,184,0.2)', borderRadius: 10, padding: 4
+            pointerEvents: 'auto', display: 'flex', background: 'rgba(17,25,37,0.94)',
+            border: '1px solid var(--border-color)', borderRadius: 10, padding: 3, boxShadow: 'var(--shadow-md)',
           }}>
             <button
               onClick={() => setMapStyle('google')}
               style={{
-                padding: '6px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700,
-                background: mapStyle === 'google' ? '#2563EB' : 'transparent',
-                color: mapStyle === 'google' ? '#FFF' : '#94A3B8', display: 'flex', alignItems: 'center', gap: 4
+                padding: '6px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11.5, fontWeight: 700,
+                background: mapStyle === 'google' ? 'var(--orange-primary)' : 'transparent',
+                color: mapStyle === 'google' ? '#0B1018' : 'var(--text-secondary)',
+                display: 'flex', alignItems: 'center', gap: 4,
               }}
             >
-              <Sun size={12} /> Google Map
+              <Sun size={12} /> Day
             </button>
             <button
               onClick={() => setMapStyle('dark')}
               style={{
-                padding: '6px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700,
-                background: mapStyle === 'dark' ? '#00E5FF' : 'transparent',
-                color: mapStyle === 'dark' ? '#04101d' : '#94A3B8', display: 'flex', alignItems: 'center', gap: 4
+                padding: '6px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11.5, fontWeight: 700,
+                background: mapStyle === 'dark' ? 'var(--nav-blue)' : 'transparent',
+                color: mapStyle === 'dark' ? '#FFFFFF' : 'var(--text-secondary)',
+                display: 'flex', alignItems: 'center', gap: 4,
               }}
             >
-              <Moon size={12} /> Dark Radar
+              <Moon size={12} /> Night
             </button>
           </div>
         </div>
       </div>
 
-      {/* Side Radar Cockpit Panel */}
-      <div style={{
-        width: 360, height: '100%', background: '#111827', borderLeft: '1px solid #1E293B',
-        display: 'flex', flexDirection: 'column', zIndex: 400,
-      }}>
-        <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid #1E293B' }}>
+      {/* Right Expedition Telemetry Panel */}
+      <aside className="pl-map-side-panel">
+        <div style={{ padding: '16px 18px 14px', borderBottom: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Radio size={17} color="#00E5FF" />
-              <h2 style={{ fontSize: 15, fontWeight: 800, color: '#F8FAFC' }}>PACK RADAR TELEMETRY</h2>
+              <Radio size={16} color="#FF8A00" />
+              <h2 style={{ fontSize: 15, fontWeight: 800 }}>Expedition Control</h2>
             </div>
-            <span className="pulsing-dot" />
+            <span className="badge badge-active" style={{ fontSize: 10 }}>
+              <span className="pulsing-dot" style={{ width: 6, height: 6 }} />
+              {packSummary?.packStatus || 'TIGHT'}
+            </span>
           </div>
-          <p style={{ fontSize: 12, color: '#94A3B8', marginTop: 4 }}>
+
+          <div style={{ fontSize: 12.5, color: 'var(--text-primary)', fontWeight: 600, marginTop: 6 }}>
             {activeTrip?.name || 'Kolkata ➔ Benaras Convoy'}
-          </p>
+          </div>
           {activeTrip?.routeSummary && (
-            <div style={{ fontSize: 11, color: '#00E5FF', fontWeight: 700, marginTop: 4 }}>
-              {activeTrip.routeSummary.distanceKm} km • Est. {formatDuration(activeTrip.routeSummary.durationMinutes)}
+            <div style={{ display: 'flex', gap: 12, fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 4 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--orange-secondary)', fontFamily: 'var(--font-mono)' }}>
+                <Navigation size={11} /> {activeTrip.routeSummary.distanceKm} km
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Clock size={11} /> {formatDuration(activeTrip.routeSummary.durationMinutes)}
+              </span>
             </div>
           )}
         </div>
 
+        {/* Telemetry Metrics */}
         <div style={{ padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div style={{ background: '#0F172A', padding: '10px 12px', borderRadius: 8, border: '1px solid #1E293B' }}>
-            <div style={{ fontSize: 10, color: '#94A3B8', fontWeight: 600 }}>FORMATION</div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#00E5FF', marginTop: 2, textTransform: 'uppercase' }}>
+          <div style={{ background: 'var(--bg-card)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 700 }}>FORMATION</div>
+            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--success)', marginTop: 2, textTransform: 'uppercase' }}>
               {packSummary?.packStatus || 'TIGHT'}
             </div>
           </div>
 
-          <div style={{ background: '#0F172A', padding: '10px 12px', borderRadius: 8, border: '1px solid #1E293B' }}>
-            <div style={{ fontSize: 10, color: '#94A3B8', fontWeight: 600 }}>PACK SPREAD</div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#10B981', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
+          <div style={{ background: 'var(--bg-card)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 700 }}>PACK SPREAD</div>
+            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--orange-primary)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
               {packSummary?.maxSpreadMeters || 120}m
             </div>
           </div>
         </div>
 
+        {/* Participant Cards */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '0 14px 14px' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', marginBottom: 10 }}>
-            ACTIVE RIDERS ({packSummary?.members?.length || 0})
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 10, letterSpacing: '0.05em' }}>
+            PARTICIPANTS ({packSummary?.members?.length || 0})
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -487,41 +551,43 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
               <div
                 key={m.userId}
                 style={{
-                  background: '#0F172A', border: '1px solid #1E293B', borderRadius: 10, padding: 12,
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  background: 'var(--bg-card)', border: '1px solid var(--border-color)',
+                  borderRadius: 10, padding: '10px 12px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
                 }}
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span>{m.role === UserRole.LEADER ? '👑' : m.role === UserRole.SWEEPER ? '🛡️' : m.role === UserRole.NAVIGATOR ? '🧭' : '🏍️'}</span>
-                    <strong style={{ fontSize: 13, color: '#F8FAFC' }}>{m.name}</strong>
+                    <strong style={{ fontSize: 13 }}>{m.name}</strong>
                   </div>
-                  <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 3, fontFamily: 'var(--font-mono)' }}>
-                    {(m.speed || 0).toFixed(0)} km/h • Bat: {m.batteryLevel || 90}%
+                  <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 3, fontFamily: 'var(--font-mono)' }}>
+                    {Math.round(m.speed || 0)} km/h • Bat {m.batteryLevel || 90}%
+                    {m.distanceToLeaderMeters ? ` • +${m.distanceToLeaderMeters}m` : ' • Lead'}
                   </div>
                 </div>
                 <button
                   onClick={() => centerOnMember(m.latitude, m.longitude)}
                   className="btn btn-secondary"
-                  style={{ padding: '6px 10px', fontSize: 11 }}
+                  style={{ padding: '6px 9px', fontSize: 11 }}
                   title="Locate on map"
                 >
-                  <Crosshair size={13} />
+                  <Crosshair size={13} color="#FF8A00" />
                 </button>
               </div>
             ))}
           </div>
         </div>
 
-        <div style={{ padding: 14, borderTop: '1px solid #1E293B', display: 'flex', gap: 10 }}>
+        <div style={{ padding: 14, borderTop: '1px solid var(--border-color)', display: 'flex', gap: 10 }}>
           <button onClick={onOpenQuickAlert} className="btn btn-secondary" style={{ flex: 1, padding: '10px' }}>
-            ⚡ Quick Alert
+            Quick Alert
           </button>
-          <button onClick={onOpenSos} className="btn btn-danger" style={{ flex: 1, padding: '10px', fontWeight: 700 }}>
-            🚨 SOS
+          <button onClick={onOpenSos} className="btn btn-danger" style={{ flex: 1, padding: '10px' }}>
+            SOS Beacon
           </button>
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

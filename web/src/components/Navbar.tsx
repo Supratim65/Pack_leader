@@ -1,100 +1,140 @@
 import React from 'react';
 import {
-  Compass,
+  LayoutDashboard,
+  PlusCircle,
   Map as MapIcon,
+  Compass,
   Wallet,
   ShieldAlert,
-  LayoutDashboard,
-  LogOut,
-  Zap,
   User,
   GraduationCap,
-  PlusCircle,
+  Zap,
+  LogOut,
+  Radio,
 } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth, TravelPersona } from '../contexts/AuthContext';
+import { BrandLogo } from './BrandLogo';
 
-export type NavTab = 'dashboard' | 'plan_ride' | 'trip_room' | 'map' | 'expenses' | 'safety' | 'profile';
+export type NavTab =
+  | 'dashboard'
+  | 'plan_ride'
+  | 'trip_room'
+  | 'trips'
+  | 'map'
+  | 'expenses'
+  | 'safety'
+  | 'profile';
 
-interface NavbarProps {
+interface ShellNavProps {
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   onOpenSos: () => void;
   onOpenQuickAlert: () => void;
   onOpenGuideModal: () => void;
   socketConnected: boolean;
+  children: React.ReactNode;
 }
 
-export function Navbar({
+const PAGE_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
+  dashboard: { title: 'Command Center', subtitle: 'Overview, active expeditions & route readiness' },
+  plan_ride: { title: 'SmartPath Ride Planner', subtitle: 'Build a ride room, compare routes & set halts' },
+  trip_room: { title: 'Expedition Room', subtitle: 'Invite crew, launch tracking & coordinate live' },
+  trips: { title: 'Trips & Ride Groups', subtitle: 'Manage planned, active & completed journeys' },
+  map: { title: 'Live Map & Pack Radar', subtitle: 'Real-time participant pins & formation telemetry' },
+  expenses: { title: 'Travel Finance & Cost Split', subtitle: 'Participant spending, categories & settlements' },
+  safety: { title: 'Safety & Emergency Hub', subtitle: 'SOS beacon, emergency contacts & convoy alerts' },
+  profile: { title: 'Profile & Settings', subtitle: 'Traveler identity, map API & diagnostics' },
+};
+
+export function AppShell({
   activeTab,
   setActiveTab,
   onOpenSos,
   onOpenQuickAlert,
   onOpenGuideModal,
   socketConnected,
-}: NavbarProps) {
-  const { user, logout, travelPersona } = useAuth();
+  children,
+}: ShellNavProps) {
+  const { user, logout, travelPersona, setTravelPersona } = useAuth();
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
-    { id: 'plan_ride', label: 'Plan New Ride', icon: <PlusCircle size={17} /> },
-    { id: 'map', label: 'Live Map', icon: <MapIcon size={17} /> },
-    { id: 'expenses', label: 'Cost Breakdown', icon: <Wallet size={17} /> },
-    { id: 'safety', label: 'Safety & Alerts', icon: <ShieldAlert size={17} /> },
+    { id: 'dashboard', label: 'Command Center', icon: <LayoutDashboard size={18} /> },
+    { id: 'plan_ride', label: 'Plan New Ride', icon: <PlusCircle size={18} /> },
+    { id: 'map', label: 'SmartPath & Map', icon: <MapIcon size={18} /> },
+    { id: 'trips', label: 'Trips & Groups', icon: <Compass size={18} /> },
+    { id: 'expenses', label: 'Cost Breakdown', icon: <Wallet size={18} /> },
+    { id: 'safety', label: 'Safety & Alerts', icon: <ShieldAlert size={18} /> },
   ];
 
+  const mobileNavItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'dashboard', label: 'Home', icon: <LayoutDashboard size={19} /> },
+    { id: 'plan_ride', label: 'Plan', icon: <PlusCircle size={19} /> },
+    { id: 'map', label: 'Map', icon: <MapIcon size={19} /> },
+    { id: 'expenses', label: 'Costs', icon: <Wallet size={19} /> },
+    { id: 'safety', label: 'Safety', icon: <ShieldAlert size={19} /> },
+  ];
+
+  const pageMeta = PAGE_TITLES[activeTab] || PAGE_TITLES.dashboard;
+
   return (
-    <header style={{
-      background: 'rgba(13, 20, 36, 0.92)',
-      backdropFilter: 'blur(14px)',
-      borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
-      position: 'sticky',
-      top: 0,
-      zIndex: 600,
-      boxShadow: '0 4px 24px rgba(0, 0, 0, 0.4)',
-    }}>
-      <div style={{
-        maxWidth: 1440,
-        margin: '0 auto',
-        padding: '0 22px',
-        height: 68,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 14,
-      }}>
-        {/* Brand */}
-        <div
-          onClick={() => setActiveTab('dashboard')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            cursor: 'pointer',
-            userSelect: 'none',
-          }}
-        >
-          <span style={{ fontSize: 26 }}>🐾</span>
-          <div>
-            <div style={{
-              fontSize: 17,
-              fontWeight: 900,
-              letterSpacing: '0.8px',
-              background: 'linear-gradient(90deg, #00E5FF, #38BDF8)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}>
-              PACK LEADER
-            </div>
-            <div style={{ fontSize: 9, color: '#94A3B8', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase' }}>
-              {travelPersona === 'solo' ? 'SOLO NAVIGATOR' : travelPersona === 'friends_family' ? 'FRIENDS & FAMILY' : 'CONVOY COCKPIT'}
-            </div>
+    <div className="pl-shell">
+      {/* Desktop Left Sidebar */}
+      <aside className="pl-sidebar">
+        <div style={{ padding: '18px 18px 16px', borderBottom: '1px solid var(--border-color)' }}>
+          <div onClick={() => setActiveTab('dashboard')} style={{ cursor: 'pointer' }}>
+            <BrandLogo variant="sidebar" size={38} subtitle="Plan. Navigate. Travel." />
+          </div>
+
+          {/* Mode Selector Pill */}
+          <div style={{
+            marginTop: 14,
+            background: 'var(--bg-main)',
+            border: '1px solid var(--border-color)',
+            borderRadius: 10,
+            padding: 3,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 2,
+          }}>
+            {([
+              { id: 'solo', label: 'Solo' },
+              { id: 'friends_family', label: 'Family' },
+              { id: 'group', label: 'Group' },
+            ] as { id: TravelPersona; label: string }[]).map((m) => {
+              const active = travelPersona === m.id;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => setTravelPersona(m.id)}
+                  style={{
+                    padding: '5px 4px',
+                    borderRadius: 7,
+                    border: 'none',
+                    fontSize: 11,
+                    fontWeight: active ? 700 : 500,
+                    cursor: 'pointer',
+                    background: active ? 'var(--bg-elevated)' : 'transparent',
+                    color: active ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        {/* Primary Links */}
+        <nav style={{ flex: 1, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 4, overflowY: 'auto' }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.08em', padding: '4px 10px 6px' }}>
+            NAVIGATION
+          </div>
+
           {navItems.map((item) => {
-            const isActive = activeTab === item.id || (item.id === 'plan_ride' && activeTab === 'trip_room');
+            const isActive =
+              activeTab === item.id ||
+              (item.id === 'trips' && activeTab === 'trip_room');
             return (
               <button
                 key={item.id}
@@ -102,114 +142,177 @@ export function Navbar({
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 7,
-                  padding: '8px 13px',
-                  borderRadius: 9,
+                  gap: 11,
+                  padding: '10px 12px',
+                  borderRadius: 10,
                   border: 'none',
-                  background: isActive ? 'rgba(0, 229, 255, 0.13)' : 'transparent',
-                  color: isActive ? '#00E5FF' : '#94A3B8',
+                  borderLeft: isActive ? '3px solid var(--orange-primary)' : '3px solid transparent',
+                  background: isActive ? 'var(--orange-tint)' : 'transparent',
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
                   fontWeight: isActive ? 700 : 500,
-                  fontSize: 13,
+                  fontSize: 13.5,
                   cursor: 'pointer',
+                  textAlign: 'left',
                   transition: 'all 0.15s ease',
-                  borderBottom: isActive ? '2px solid #00E5FF' : '2px solid transparent',
                 }}
               >
-                {item.icon}
+                <span style={{ color: isActive ? 'var(--orange-primary)' : 'var(--text-secondary)', display: 'flex' }}>
+                  {item.icon}
+                </span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Actions & Profile */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {/* Sidebar Footer */}
+        <div style={{ padding: '12px', borderTop: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button
             onClick={onOpenGuideModal}
             className="btn btn-secondary"
-            title="Project Guide Overview"
+            style={{ width: '100%', justifyContent: 'flex-start', padding: '9px 12px', fontSize: 12.5 }}
+          >
+            <GraduationCap size={16} color="#FF8A00" />
+            <span>Platform Architecture</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('profile')}
             style={{
-              padding: '7px 12px',
-              fontSize: 12,
-              borderColor: 'rgba(0, 229, 255, 0.35)',
-              background: 'rgba(0, 229, 255, 0.08)',
-              color: '#00E5FF',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '9px 12px',
+              borderRadius: 10,
+              border: '1px solid var(--border-color)',
+              background: activeTab === 'profile' ? 'var(--bg-elevated)' : 'var(--bg-main)',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
+              fontSize: 12.5,
+              fontWeight: 600,
             }}
           >
-            <GraduationCap size={15} />
-            <span>Guide Brief</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <User size={15} color="#3D83B9" />
+              <span>{user?.name?.split(' ')[0] || 'Profile'}</span>
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: socketConnected ? 'var(--success)' : 'var(--orange-secondary)' }}>
+              <span className={socketConnected ? 'pulsing-dot' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: socketConnected ? 'var(--success)' : 'var(--orange-secondary)' }} />
+              {socketConnected ? 'Live' : 'Sync'}
+            </span>
           </button>
+        </div>
+      </aside>
 
-          <button
-            onClick={onOpenQuickAlert}
-            className="btn btn-secondary"
-            title="Broadcast 1-tap Convoy Alert"
-            style={{ padding: '7px 12px', fontSize: 12 }}
-          >
-            <Zap size={15} color="#F59E0B" />
-            <span>Alert</span>
-          </button>
+      {/* Main Column */}
+      <div className="pl-main-column">
+        {/* Top Utility Header */}
+        <header className="pl-topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {/* Mobile Compact Brand */}
+            <div className="pl-mobile-only" onClick={() => setActiveTab('dashboard')} style={{ display: 'none', cursor: 'pointer' }}>
+              <BrandLogo variant="icon" size={34} />
+            </div>
 
-          <button
-            onClick={onOpenSos}
-            className="btn btn-danger"
-            title="Emergency SOS Distress Beacon"
-            style={{ padding: '7px 13px', fontSize: 12, fontWeight: 800 }}
-          >
-            <ShieldAlert size={15} />
-            <span>SOS</span>
-          </button>
-
-          <div
-            title={socketConnected ? 'Realtime Telemetry Online' : 'Telemetry Connecting...'}
-            style={{ display: 'flex', alignItems: 'center', padding: '0 2px' }}
-          >
-            <span className={socketConnected ? 'pulsing-dot' : ''} style={{
-              background: socketConnected ? '#10B981' : '#F59E0B',
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              display: 'inline-block',
-            }} />
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+                {pageMeta.title}
+              </div>
+              <div className="pl-hide-mobile" style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                {pageMeta.subtitle}
+              </div>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderLeft: '1px solid rgba(148,163,184,0.2)', paddingLeft: 10 }}>
-            <div
-              onClick={() => setActiveTab('profile')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 7,
-                cursor: 'pointer',
-                background: '#1E293B',
-                padding: '6px 12px',
-                borderRadius: 20,
-              }}
-            >
-              <User size={14} color="#00E5FF" />
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#F8FAFC' }}>
-                {user?.name?.split(' ')[0] || 'Rider'}
-              </span>
+          {/* Right Header Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div className="pl-hide-mobile" style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              padding: '5px 10px', borderRadius: 999,
+              background: 'var(--bg-card)', border: '1px solid var(--border-color)',
+              fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)'
+            }}>
+              <Radio size={13} color={socketConnected ? '#25C47A' : '#FF8A00'} />
+              <span>{socketConnected ? 'Telemetry Ready' : 'Connecting...'}</span>
             </div>
 
             <button
-              onClick={logout}
-              title="Sign Out"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#64748B',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                padding: 5,
-              }}
+              onClick={onOpenQuickAlert}
+              className="btn btn-secondary"
+              style={{ padding: '7px 12px', fontSize: 12.5 }}
+              title="Send Convoy Quick Alert"
             >
-              <LogOut size={16} />
+              <Zap size={14} color="#FF8A00" />
+              <span className="pl-hide-mobile">Quick Alert</span>
+            </button>
+
+            <button
+              onClick={onOpenSos}
+              className="btn btn-danger"
+              style={{ padding: '7px 13px', fontSize: 12.5 }}
+              title="Emergency SOS Beacon"
+            >
+              <ShieldAlert size={14} />
+              <span>SOS</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('profile')}
+              className="btn btn-secondary pl-hide-mobile"
+              style={{ padding: '7px 11px', fontSize: 12.5 }}
+              title="Profile & Settings"
+            >
+              <User size={14} color="#3D83B9" />
+              <span>{user?.name?.split(' ')[0] || 'Account'}</span>
+            </button>
+
+            <button
+              onClick={logout}
+              className="btn btn-secondary"
+              style={{ padding: '7px 9px', color: 'var(--text-secondary)' }}
+              title="Sign Out"
+            >
+              <LogOut size={15} />
             </button>
           </div>
-        </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="pl-content">{children}</main>
       </div>
-    </header>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="pl-mobile-bottom-nav" aria-label="Mobile Navigation">
+        {mobileNavItems.map((item) => {
+          const isActive =
+            activeTab === item.id ||
+            (item.id === 'dashboard' && activeTab === 'trip_room');
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              style={{
+                flex: 1,
+                height: '100%',
+                border: 'none',
+                background: 'transparent',
+                color: isActive ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 3,
+                fontSize: 10.5,
+                fontWeight: isActive ? 700 : 500,
+                cursor: 'pointer',
+              }}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

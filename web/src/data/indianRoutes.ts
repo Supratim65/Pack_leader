@@ -710,11 +710,11 @@ export const HALT_TYPE_META: Record<
   HaltType,
   { label: string; emoji: string; color: string; bg: string }
 > = {
-  lunch: { label: 'Lunch / Meal', emoji: '🍽️', color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.16)' },
-  scenic: { label: 'Scenic View', emoji: '📸', color: '#00E5FF', bg: 'rgba(0, 229, 255, 0.16)' },
-  night_halt: { label: 'Night Halt', emoji: '🌙', color: '#A855F7', bg: 'rgba(168, 85, 247, 0.16)' },
-  fuel: { label: 'Fuel Stop', emoji: '⛽', color: '#10B981', bg: 'rgba(16, 185, 129, 0.16)' },
-  tea: { label: 'Tea / Break', emoji: '☕', color: '#38BDF8', bg: 'rgba(56, 189, 248, 0.16)' },
+  lunch: { label: 'Lunch / Meal', emoji: '🍽️', color: '#FF8A00', bg: 'rgba(255, 138, 0, 0.16)' },
+  scenic: { label: 'Scenic View', emoji: '📸', color: '#3D83B9', bg: 'rgba(61, 131, 185, 0.16)' },
+  night_halt: { label: 'Night Halt', emoji: '🌙', color: '#FF9D24', bg: 'rgba(255, 157, 36, 0.16)' },
+  fuel: { label: 'Fuel Stop', emoji: '⛽', color: '#25C47A', bg: 'rgba(37, 196, 122, 0.16)' },
+  tea: { label: 'Tea / Break', emoji: '☕', color: '#6DB3E8', bg: 'rgba(109, 179, 232, 0.16)' },
 };
 
 export function formatDuration(totalMins: number): string {

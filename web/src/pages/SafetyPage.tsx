@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ISOSAlert, QuickAlertType, ITrip } from '@packleader/shared';
-import { fetchActiveSosAlerts, triggerSosBeacon, resolveSosBeacon } from '../services/safety.api';
+import { fetchActiveSosAlerts, resolveSosBeacon } from '../services/safety.api';
 import { quickAlertService } from '../services/quick-alert.service';
 import { fetchMyTrips } from '../services/trip.api';
 import { useAuth } from '../contexts/AuthContext';
@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   CheckCircle,
   Phone,
-  Flame,
 } from 'lucide-react';
 
 interface SafetyPageProps {
@@ -23,7 +22,7 @@ interface SafetyPageProps {
   onOpenQuickAlert: () => void;
 }
 
-export function SafetyPage({ onOpenSos, onOpenQuickAlert }: SafetyPageProps) {
+export function SafetyPage({ onOpenSos }: SafetyPageProps) {
   const { user } = useAuth();
   const [trips, setTrips] = useState<ITrip[]>([]);
   const [activeTrip, setActiveTrip] = useState<ITrip | null>(null);
@@ -40,9 +39,7 @@ export function SafetyPage({ onOpenSos, onOpenQuickAlert }: SafetyPageProps) {
   }, []);
 
   useEffect(() => {
-    if (activeTrip) {
-      loadAlerts();
-    }
+    if (activeTrip) loadAlerts();
   }, [activeTrip]);
 
   const loadAlerts = async () => {
@@ -79,40 +76,43 @@ export function SafetyPage({ onOpenSos, onOpenQuickAlert }: SafetyPageProps) {
     }
   };
 
-  const handleSendQuick = (type: QuickAlertType) => {
+  const handleSendQuick = (type: QuickAlertType, label: string) => {
     if (!activeTrip || !user) {
-      alert('Please select an active expedition to send quick alerts.');
+      alert('Please select an expedition to send quick alerts.');
       return;
     }
     quickAlertService.sendAlert(
       activeTrip.id,
       type,
       { id: user.id, name: user.name },
-      { latitude: 37.7749, longitude: -122.4194 }
+      { latitude: 22.5726, longitude: 88.3639 }
     );
+    setRecentBroadcasts((prev) => [
+      {
+        id: String(Date.now()),
+        msg: `${user.name}: ${label}`,
+        time: new Date().toLocaleTimeString(),
+        type,
+      },
+      ...prev.slice(0, 10),
+    ]);
   };
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px' }}>
+    <div className="pl-page-wrap">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22, flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: 20, marginBottom: 8 }}>
-            <ShieldAlert size={14} color="#EF4444" />
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#EF4444' }}>EMERGENCY RESPONSE PROTOCOL</span>
-          </div>
-          <h1 style={{ fontSize: 28, fontWeight: 900, color: '#F8FAFC' }}>
-            Safety & Convoy Distress Hub
-          </h1>
-          <p style={{ color: '#94A3B8', fontSize: 14, marginTop: 4 }}>
-            Emergency SOS broadcasting, 1-tap quick alerts wheel, and real-time distress telemetry.
+          <h1 style={{ fontSize: 24, fontWeight: 800 }}>Safety, SOS & Convoy Alerts</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginTop: 3 }}>
+            Emergency distress beacon, emergency contact registry, and 1-tap tactical convoy advisories.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <select
             className="input"
-            style={{ width: 220, background: '#111827' }}
+            style={{ width: 240, background: 'var(--bg-card)' }}
             value={activeTrip?.id || ''}
             onChange={(e) => {
               const t = trips.find((item) => item.id === e.target.value);
@@ -124,179 +124,189 @@ export function SafetyPage({ onOpenSos, onOpenQuickAlert }: SafetyPageProps) {
             ))}
           </select>
 
-          <button onClick={onOpenSos} className="btn btn-danger" style={{ padding: '10px 20px', fontWeight: 800 }}>
-            <ShieldAlert size={18} /> ACTIVATE SOS BEACON
+          <button onClick={onOpenSos} className="btn btn-danger" style={{ padding: '10px 18px' }}>
+            <ShieldAlert size={16} /> Activate SOS Beacon
           </button>
         </div>
       </div>
 
-      {/* Active Distress Banner */}
-      {activeAlerts.length > 0 ? (
-        <div style={{
-          background: 'rgba(239, 68, 68, 0.1)',
-          border: '2px solid #EF4444',
-          borderRadius: 14,
-          padding: 24,
-          marginBottom: 32,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-            <div className="pulsing-dot-danger" style={{ width: 14, height: 14 }} />
-            <h2 style={{ fontSize: 18, fontWeight: 900, color: '#EF4444' }}>
-              CRITICAL DISTRESS BEACON ACTIVE ({activeAlerts.length})
+      {/* Status + Emergency Contact Row */}
+      <div className="pl-two-col" style={{ marginBottom: 22 }}>
+        {/* Safety Status Banner */}
+        {activeAlerts.length > 0 ? (
+          <div className="card" style={{ borderColor: 'rgba(240, 68, 68, 0.55)', background: 'var(--danger-tint)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <span className="pulsing-dot-danger" />
+              <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--danger)' }}>
+                Active Distress Beacon ({activeAlerts.length})
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {activeAlerts.map((alert) => (
+                <div
+                  key={alert.id}
+                  style={{
+                    background: 'var(--bg-card)', border: '1px solid var(--border-color)',
+                    borderRadius: 10, padding: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>{alert.message}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 3, fontFamily: 'var(--font-mono)' }}>
+                      {alert.latitude.toFixed(4)}, {alert.longitude.toFixed(4)} • {new Date(alert.createdAt || '').toLocaleTimeString()}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleResolveAlert(alert.id)}
+                    className="btn btn-secondary"
+                    style={{ color: 'var(--success)', borderColor: 'rgba(37,196,122,0.4)', padding: '6px 12px', fontSize: 12 }}
+                  >
+                    Resolve
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="card" style={{ borderColor: 'rgba(37, 196, 122, 0.35)', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{
+              width: 44, height: 44, borderRadius: 12, background: 'var(--success-tint)',
+              color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <CheckCircle size={22} />
+            </div>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--success)' }}>Expedition Status: All Clear</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                No active emergency SOS beacons on this trip. Safety telemetry is standing by.
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Emergency Contacts Card */}
+        <div className="card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <h2 style={{ fontSize: 15.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Phone size={15} color="#3D83B9" />
+              <span>Emergency Contact Details</span>
             </h2>
+            <span className="badge badge-active" style={{ fontSize: 10 }}>SOS Linked</span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {activeAlerts.map((alert) => (
-              <div
-                key={alert.id}
-                style={{
-                  background: '#1E293B',
-                  border: '1px solid #334155',
-                  borderRadius: 10,
-                  padding: 16,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 800, color: '#F8FAFC', fontSize: 15 }}>
-                    {alert.message}
+          {user?.emergencyContacts && user.emergencyContacts.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {user.emergencyContacts.map((ec, idx) => (
+                <div key={idx} style={{
+                  padding: '10px 12px', borderRadius: 10, background: 'var(--bg-secondary)',
+                  border: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                }}>
+                  <div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700 }}>{ec.name}</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{ec.relationship}</div>
                   </div>
-                  <div style={{ fontSize: 12, color: '#94A3B8', marginTop: 4, fontFamily: 'var(--font-mono)' }}>
-                    Coordinates: {alert.latitude.toFixed(5)}, {alert.longitude.toFixed(5)} • Triggered: {new Date(alert.createdAt || '').toLocaleTimeString()}
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, color: 'var(--orange-secondary)', fontWeight: 600 }}>
+                    {ec.phone}
                   </div>
                 </div>
-
-                <button
-                  onClick={() => handleResolveAlert(alert.id)}
-                  className="btn btn-secondary"
-                  style={{ color: '#10B981', borderColor: '#10B981', padding: '8px 16px' }}
-                >
-                  <CheckCircle size={15} /> Mark Resolved
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              No emergency contacts added yet. Update your account profile to register an emergency contact.
+            </p>
+          )}
         </div>
-      ) : (
-        <div style={{
-          background: 'rgba(16, 185, 129, 0.06)',
-          border: '1px solid rgba(16, 185, 129, 0.3)',
-          borderRadius: 12,
-          padding: 20,
-          marginBottom: 32,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12
-        }}>
-          <CheckCircle size={22} color="#10B981" />
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#10B981' }}>Convoy All Clear</div>
-            <div style={{ fontSize: 13, color: '#94A3B8' }}>No distress beacons active in this trip. Real-time telemetry is running.</div>
-          </div>
-        </div>
-      )}
+      </div>
 
-      {/* Convoy Quick Alerts Board */}
-      <div className="card" style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 800, color: '#F8FAFC', marginBottom: 4 }}>
-          1-Tap Convoy Quick Alerts
-        </h2>
-        <p style={{ fontSize: 13, color: '#94A3B8', marginBottom: 20 }}>
-          Broadcast high-priority tactical updates directly to the helmets/devices of your entire pack.
+      {/* Quick Alerts Board */}
+      <div className="card" style={{ marginBottom: 22 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>1-Tap Convoy Quick Alerts</h2>
+        <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 16 }}>
+          Broadcast instant tactical alerts across all active group participants.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
           <button
-            onClick={() => handleSendQuick(QuickAlertType.LOW_FUEL)}
+            onClick={() => handleSendQuick(QuickAlertType.LOW_FUEL, 'Low Fuel — Refuel Stop Needed')}
             className="btn btn-secondary"
-            style={{ padding: '16px', flexDirection: 'column', gap: 8, alignItems: 'center' }}
+            style={{ padding: '16px 12px', flexDirection: 'column', gap: 8 }}
           >
-            <Fuel size={28} color="#F59E0B" />
-            <span style={{ fontWeight: 700 }}>⛽ Low Fuel</span>
+            <Fuel size={24} color="#FF8A00" />
+            <span>Low Fuel</span>
           </button>
 
           <button
-            onClick={() => handleSendQuick(QuickAlertType.OBSTACLE_AHEAD)}
+            onClick={() => handleSendQuick(QuickAlertType.OBSTACLE_AHEAD, 'Obstacle / Road Hazard Ahead')}
             className="btn btn-secondary"
-            style={{ padding: '16px', flexDirection: 'column', gap: 8, alignItems: 'center' }}
+            style={{ padding: '16px 12px', flexDirection: 'column', gap: 8 }}
           >
-            <AlertTriangle size={28} color="#F97316" />
-            <span style={{ fontWeight: 700 }}>⚠️ Obstacle</span>
+            <AlertTriangle size={24} color="#FF9D24" />
+            <span>Obstacle Ahead</span>
           </button>
 
           <button
-            onClick={() => handleSendQuick(QuickAlertType.PULL_OVER)}
+            onClick={() => handleSendQuick(QuickAlertType.PULL_OVER, 'Pull Over — Immediate Shoulder Stop')}
             className="btn btn-secondary"
-            style={{ padding: '16px', flexDirection: 'column', gap: 8, alignItems: 'center' }}
+            style={{ padding: '16px 12px', flexDirection: 'column', gap: 8 }}
           >
-            <OctagonAlert size={28} color="#EF4444" />
-            <span style={{ fontWeight: 700 }}>🛑 Pull Over</span>
+            <OctagonAlert size={24} color="#F04444" />
+            <span>Pull Over</span>
           </button>
 
           <button
-            onClick={() => handleSendQuick(QuickAlertType.REGROUP)}
+            onClick={() => handleSendQuick(QuickAlertType.REGROUP, 'Regroup — Close Convoy Formation')}
             className="btn btn-secondary"
-            style={{ padding: '16px', flexDirection: 'column', gap: 8, alignItems: 'center' }}
+            style={{ padding: '16px 12px', flexDirection: 'column', gap: 8 }}
           >
-            <RotateCcw size={28} color="#00E5FF" />
-            <span style={{ fontWeight: 700 }}>🔄 Regroup</span>
+            <RotateCcw size={24} color="#3D83B9" />
+            <span>Regroup</span>
           </button>
 
           <button
-            onClick={() => handleSendQuick(QuickAlertType.HAZARD_WEATHER)}
+            onClick={() => handleSendQuick(QuickAlertType.HAZARD_WEATHER, 'Weather / Visibility Hazard Ahead')}
             className="btn btn-secondary"
-            style={{ padding: '16px', flexDirection: 'column', gap: 8, alignItems: 'center' }}
+            style={{ padding: '16px 12px', flexDirection: 'column', gap: 8 }}
           >
-            <CloudRain size={28} color="#38BDF8" />
-            <span style={{ fontWeight: 700 }}>🌧️ Weather</span>
+            <CloudRain size={24} color="#6DB3E8" />
+            <span>Weather Alert</span>
           </button>
 
           <button
-            onClick={() => handleSendQuick(QuickAlertType.POLICE_TRAP)}
+            onClick={() => handleSendQuick(QuickAlertType.POLICE_TRAP, 'Checkpoint / Police Ahead')}
             className="btn btn-secondary"
-            style={{ padding: '16px', flexDirection: 'column', gap: 8, alignItems: 'center' }}
+            style={{ padding: '16px 12px', flexDirection: 'column', gap: 8 }}
           >
-            <ShieldCheck size={28} color="#A855F7" />
-            <span style={{ fontWeight: 700 }}>🚔 Police Ahead</span>
+            <ShieldCheck size={24} color="#A0AAB8" />
+            <span>Police Alert</span>
           </button>
         </div>
       </div>
 
-      {/* Real-time Convoy Feed */}
+      {/* Live Radio Feed */}
       <div className="card">
-        <h2 style={{ fontSize: 18, fontWeight: 800, color: '#F8FAFC', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Radio size={18} color="#00E5FF" />
-          <span>Real-Time Convoy Radio Feed</span>
+        <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Radio size={16} color="#FF8A00" />
+          <span>Convoy Radio & Alert History</span>
         </h2>
 
         {recentBroadcasts.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: '#64748B', fontSize: 13 }}>
-            Radio channel quiet. Transmissions from your pack will stream here live.
+          <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
+            Channel clear. Live alerts and SOS events will appear here.
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {recentBroadcasts.map((b) => (
               <div
                 key={b.id}
                 style={{
-                  background: '#0F172A',
-                  border: '1px solid #1E293B',
-                  borderRadius: 8,
-                  padding: 12,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
+                  background: 'var(--bg-secondary)', border: '1px solid var(--border-color)',
+                  borderRadius: 8, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 }}
               >
-                <div style={{ fontWeight: 600, color: '#F8FAFC', fontSize: 13 }}>
-                  {b.msg}
-                </div>
-                <div style={{ fontSize: 11, color: '#64748B', fontFamily: 'var(--font-mono)' }}>
-                  {b.time}
-                </div>
+                <span style={{ fontWeight: 600, fontSize: 13 }}>{b.msg}</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{b.time}</span>
               </div>
             ))}
           </div>

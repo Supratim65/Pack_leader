@@ -6,9 +6,16 @@ import {
   UserRole,
 } from '@packleader/shared';
 import { connectSocket, getSocket } from './socket.service';
+import { fetchCurrentLocationGeoapify } from './geoapify.service';
 
 type PackUpdateListener = (summary: IPackStatusSummary) => void;
 type AlertListener = (alert: { message: string; type?: string }) => void;
+
+// Default fallback in Kolkata (never San Francisco)
+const DEFAULT_KOLKATA_COORDS = {
+  latitude: 22.5726,
+  longitude: 88.3639,
+};
 
 export class PackTrackingService {
   private activeTripId: string | null = null;
@@ -26,7 +33,8 @@ export class PackTrackingService {
     tripId: string,
     user: { id: string; name: string },
     role: UserRole = UserRole.MEMBER,
-    useSimulation = false
+    useSimulation = false,
+    seedCoords?: { latitude: number; longitude: number }
   ): Promise<void> {
     if (this.isTracking && this.activeTripId === tripId) {
       return;
@@ -49,8 +57,23 @@ export class PackTrackingService {
     });
 
     if (useSimulation) {
-      this.startSimulatedMovement();
-    } else if (navigator.geolocation) {
+      await this.startGeoapifyAwareSimulation(seedCoords);
+      return;
+    }
+
+    if (navigator.geolocation) {
+      // First resolve fast Geoapify IP location so user immediately appears in their real city (e.g. Kolkata)
+      const ipLoc = await fetchCurrentLocationGeoapify();
+      if (this.isTracking && ipLoc) {
+        this.handleDeviceLocationUpdate({
+          latitude: ipLoc.latitude,
+          longitude: ipLoc.longitude,
+          speed: 0,
+          heading: 0,
+          accuracy: 500,
+        });
+      }
+
       this.locationWatchId = navigator.geolocation.watchPosition(
         (pos) => {
           this.handleDeviceLocationUpdate({
@@ -61,14 +84,14 @@ export class PackTrackingService {
             accuracy: pos.coords.accuracy || 10,
           });
         },
-        (err) => {
-          console.warn('[PackTracker] Geolocation error, falling back to simulated movement:', err);
-          this.startSimulatedMovement();
+        async (err) => {
+          console.warn('[PackTracker] Browser geolocation unavailable, using Geoapify IP location:', err);
+          await this.startGeoapifyAwareSimulation(seedCoords);
         },
-        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 6000 }
       );
     } else {
-      this.startSimulatedMovement();
+      await this.startGeoapifyAwareSimulation(seedCoords);
     }
   }
 
@@ -157,7 +180,6 @@ export class PackTrackingService {
       socket.emit(SocketEvents.LOCATION_UPDATE, snapshot);
     }
 
-    // Update local member map
     const localMember: IMemberLocationState = {
       userId: this.currentUser.id,
       name: this.currentUser.name,
@@ -178,34 +200,37 @@ export class PackTrackingService {
     this.emitLocalSummary();
   }
 
-  private startSimulatedMovement(): void {
-    if (this.simulationInterval) return;
+  private async startGeoapifyAwareSimulation(
+    seedCoords?: { latitude: number; longitude: number }
+  ): Promise<void> {
+    if (this.simulationInterval || !this.isTracking) return;
 
-    let baseLat = 37.7749;
-    let baseLng = -122.4194;
-    let heading = 45;
+    const ipLoc = await fetchCurrentLocationGeoapify();
+    let baseLat = ipLoc?.latitude ?? seedCoords?.latitude ?? DEFAULT_KOLKATA_COORDS.latitude;
+    let baseLng = ipLoc?.longitude ?? seedCoords?.longitude ?? DEFAULT_KOLKATA_COORDS.longitude;
+    let heading = 305;
 
     this.handleDeviceLocationUpdate({
       latitude: baseLat,
       longitude: baseLng,
       speed: 25,
       heading,
-      accuracy: 5,
+      accuracy: 10,
     });
 
     this.simulationInterval = setInterval(() => {
-      baseLat += (Math.random() - 0.48) * 0.001;
-      baseLng += (Math.random() - 0.48) * 0.001;
-      heading = (heading + (Math.random() * 10 - 5)) % 360;
+      baseLat += 0.0008 + (Math.random() - 0.5) * 0.0002;
+      baseLng -= 0.0009 + (Math.random() - 0.5) * 0.0002;
+      heading = (heading + (Math.random() * 8 - 4)) % 360;
 
       this.handleDeviceLocationUpdate({
         latitude: baseLat,
         longitude: baseLng,
-        speed: 25 + Math.sin(Date.now() / 1000) * 5,
+        speed: Math.round(28 + Math.sin(Date.now() / 1000) * 6),
         heading,
-        accuracy: 4,
+        accuracy: 8,
       });
-    }, 4000);
+    }, 3500);
   }
 
   private emitLocalSummary(): void {

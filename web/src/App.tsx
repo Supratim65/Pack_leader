@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { Navbar, NavTab } from './components/Navbar';
+import { AppShell, NavTab } from './components/Navbar';
+import { BrandLogo } from './components/BrandLogo';
 import { SosModal } from './components/SosModal';
 import { QuickAlertModal } from './components/QuickAlertModal';
 import { GuidePresentationModal } from './components/GuidePresentationModal';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PlanRidePage } from './pages/PlanRidePage';
+import { TripsPage } from './pages/TripsPage';
 import { TripRoomPage } from './pages/TripRoomPage';
 import { MapPage } from './pages/MapPage';
 import { ExpensesPage } from './pages/ExpensesPage';
@@ -24,8 +26,9 @@ function MainCockpit() {
   const [isQuickAlertOpen, setIsQuickAlertOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showJoinModal, setShowJoinModal] = useState(false);
 
-  // Initialize socket & auto-select active trip when authenticated (also handle ?join=CODE links)
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -68,12 +71,16 @@ function MainCockpit() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#070B14',
-        color: '#00E5FF',
+        background: 'var(--bg-main)',
+        gap: 16,
       }}>
-        <div style={{ fontSize: 48, marginBottom: 16 }} className="float-slow">🐾</div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: '#F8FAFC' }}>Initializing Pack Leader...</div>
-        <div style={{ fontSize: 12, color: '#64748B', marginTop: 8 }}>Syncing maps, routes & telemetry</div>
+        <BrandLogo variant="icon" size={56} />
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>
+          Starting Pack Leader...
+        </div>
+        <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+          Syncing SmartPath routes & live telemetry
+        </div>
       </div>
     );
   }
@@ -83,17 +90,15 @@ function MainCockpit() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar
+    <>
+      <AppShell
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenSos={() => setIsSosOpen(true)}
         onOpenQuickAlert={() => setIsQuickAlertOpen(true)}
         onOpenGuideModal={() => setIsGuideModalOpen(true)}
         socketConnected={socketConnected}
-      />
-
-      <main style={{ flex: 1 }}>
+      >
         {activeTab === 'dashboard' && (
           <DashboardPage
             setActiveTab={setActiveTab}
@@ -117,6 +122,20 @@ function MainCockpit() {
           />
         )}
 
+        {activeTab === 'trips' && (
+          <TripsPage
+            onSelectTrip={(id) => {
+              setSelectedTripId(id);
+              setActiveTab('trip_room');
+            }}
+            onOpenPlanRide={() => setActiveTab('plan_ride')}
+            showCreateModal={showCreateModal}
+            setShowCreateModal={setShowCreateModal}
+            showJoinModal={showJoinModal}
+            setShowJoinModal={setShowJoinModal}
+          />
+        )}
+
         {activeTab === 'trip_room' && selectedTripId && (
           <TripRoomPage
             tripId={selectedTripId}
@@ -136,9 +155,7 @@ function MainCockpit() {
           />
         )}
 
-        {activeTab === 'expenses' && (
-          <ExpensesPage selectedTripId={selectedTripId} />
-        )}
+        {activeTab === 'expenses' && <ExpensesPage selectedTripId={selectedTripId} />}
 
         {activeTab === 'safety' && (
           <SafetyPage
@@ -148,27 +165,27 @@ function MainCockpit() {
         )}
 
         {activeTab === 'profile' && <ProfilePage />}
-      </main>
+      </AppShell>
 
       <SosModal
         isOpen={isSosOpen}
         onClose={() => setIsSosOpen(false)}
         activeTripId={selectedTripId}
-        coords={{ latitude: 23.6889, longitude: 86.9661 }}
+        coords={{ latitude: 22.5726, longitude: 88.3639 }}
       />
 
       <QuickAlertModal
         isOpen={isQuickAlertOpen}
         onClose={() => setIsQuickAlertOpen(false)}
         activeTripId={selectedTripId}
-        coords={{ latitude: 23.6889, longitude: 86.9661 }}
+        coords={{ latitude: 22.5726, longitude: 88.3639 }}
       />
 
       <GuidePresentationModal
         isOpen={isGuideModalOpen}
         onClose={() => setIsGuideModalOpen(false)}
       />
-    </div>
+    </>
   );
 }
 
