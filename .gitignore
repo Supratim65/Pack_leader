@@ -9,6 +9,8 @@ node_modules/
 **/.env.*
 .env.local
 .env.*.local
+!.env.example
+!**/.env.example
 
 # Scratch & Temporary
 scratch/

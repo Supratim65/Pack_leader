@@ -13,7 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { PRESET_ROUTE_BUNDLES, HALT_TYPE_META, formatDuration } from '../data/indianRoutes';
 import {
   getGeoapifyTileUrl,
-  getGeoapifyAttribution,
+  getGeoapifyTileLayerOptions,
   fetchCurrentLocationGeoapify,
 } from '../services/geoapify.service';
 import {
@@ -84,10 +84,10 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl('google'), {
-      attribution: getGeoapifyAttribution(),
-      maxZoom: 19,
-    }).addTo(map);
+    tileLayerRef.current = L.tileLayer(
+      getGeoapifyTileUrl('google'),
+      getGeoapifyTileLayerOptions('google')
+    ).addTo(map);
 
     staticGroupRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
@@ -106,10 +106,10 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
 
-    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl(mapStyle), {
-      attribution: getGeoapifyAttribution(),
-      maxZoom: 19,
-    }).addTo(map);
+    tileLayerRef.current = L.tileLayer(
+      getGeoapifyTileUrl(mapStyle),
+      getGeoapifyTileLayerOptions(mapStyle)
+    ).addTo(map);
   }, [mapStyle]);
 
   useEffect(() => {

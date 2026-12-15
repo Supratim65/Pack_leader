@@ -22,7 +22,7 @@ import {
   getDownloadedOfflineMaps,
   PRESET_ROUTE_BUNDLES,
 } from '../data/indianRoutes';
-import { getGeoapifyTileUrl, getGeoapifyAttribution } from '../services/geoapify.service';
+import { getGeoapifyTileUrl, getGeoapifyTileLayerOptions } from '../services/geoapify.service';
 import {
   ArrowLeft,
   Copy,
@@ -241,10 +241,10 @@ export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
       zoomControl: true,
     });
 
-    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl(mapStyle), {
-      attribution: getGeoapifyAttribution(),
-      maxZoom: 19,
-    }).addTo(map);
+    tileLayerRef.current = L.tileLayer(
+      getGeoapifyTileUrl(mapStyle),
+      getGeoapifyTileLayerOptions(mapStyle)
+    ).addTo(map);
 
     staticLayerGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -263,10 +263,10 @@ export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
 
-    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl(mapStyle), {
-      attribution: getGeoapifyAttribution(),
-      maxZoom: 19,
-    }).addTo(map);
+    tileLayerRef.current = L.tileLayer(
+      getGeoapifyTileUrl(mapStyle),
+      getGeoapifyTileLayerOptions(mapStyle)
+    ).addTo(map);
   }, [mapStyle]);
 
   useEffect(() => {

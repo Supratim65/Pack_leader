@@ -25,9 +25,7 @@ export function saveGeoapifyKey(key: string): void {
 export function getGeoapifyTileUrl(style: 'google' | 'dark'): string {
   const apiKey = getActiveGeoapifyKey();
   if (!apiKey) {
-    return style === 'google'
-      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+    return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   }
   const mapStyle = style === 'google' ? 'osm-bright' : 'dark-matter-purple-roads';
   return `https://maps.geoapify.com/v1/tile/${mapStyle}/{z}/{x}/{y}.png?apiKey=${apiKey}`;
@@ -36,9 +34,22 @@ export function getGeoapifyTileUrl(style: 'google' | 'dark'): string {
 export function getGeoapifyAttribution(): string {
   const apiKey = getActiveGeoapifyKey();
   if (!apiKey) {
-    return '&copy; OpenStreetMap &copy; CARTO';
+    return '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors';
   }
   return 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | &copy; OpenStreetMap';
+}
+
+export function getGeoapifyTileLayerOptions(style: 'google' | 'dark'): {
+  attribution: string;
+  maxZoom: number;
+  className?: string;
+} {
+  const hasKey = Boolean(getActiveGeoapifyKey());
+  return {
+    attribution: getGeoapifyAttribution(),
+    maxZoom: 19,
+    ...(!hasKey && style === 'dark' ? { className: 'pl-osm-dark-tiles' } : {}),
+  };
 }
 
 export interface GeoapifyCityPlace {

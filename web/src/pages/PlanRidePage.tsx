@@ -21,7 +21,7 @@ import {
 import { createTrip } from '../services/trip.api';
 import {
   getGeoapifyTileUrl,
-  getGeoapifyAttribution,
+  getGeoapifyTileLayerOptions,
   fetchGeoapifyRoute,
   autocompletePlacesGeoapify,
   getActiveGeoapifyKey,
@@ -233,10 +233,10 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
       zoomControl: true,
     });
 
-    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl('google'), {
-      attribution: getGeoapifyAttribution(),
-      maxZoom: 19,
-    }).addTo(map);
+    tileLayerRef.current = L.tileLayer(
+      getGeoapifyTileUrl('google'),
+      getGeoapifyTileLayerOptions('google')
+    ).addTo(map);
 
     layerGroupRef.current = L.layerGroup().addTo(map);
     leafletMapRef.current = map;
@@ -253,10 +253,10 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
     const map = leafletMapRef.current;
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
-    tileLayerRef.current = L.tileLayer(getGeoapifyTileUrl(mapStyle), {
-      attribution: getGeoapifyAttribution(),
-      maxZoom: 19,
-    }).addTo(map);
+    tileLayerRef.current = L.tileLayer(
+      getGeoapifyTileUrl(mapStyle),
+      getGeoapifyTileLayerOptions(mapStyle)
+    ).addTo(map);
   }, [mapStyle]);
 
   // Draw selected route (#FF8A00) + alternative routes (#3D83B9) + halts
