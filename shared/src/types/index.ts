@@ -1,5 +1,5 @@
 export type { IUser, IEmergencyContact, IUserRegistration, IUserLogin, IAuthResponse } from './user';
-export type { ITrip, ITripMember, ICoordinates, ILocation, ICreateTrip } from './trip';
+export type { ITrip, ITripMember, ICoordinates, ILocation, ICreateTrip, ITripHalt, HaltType, ISelectedRouteSummary } from './trip';
 export type {
   ILocationSnapshot,
   IMemberLocationState,

@@ -1,13 +1,22 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { IUser, IUserLogin, IUserRegistration } from '@packleader/shared';
+import { IUser, IUserLogin, IUserRegistration, TravelMode } from '@packleader/shared';
 import { AUTH_TOKEN_KEY } from '../config/api';
 import { fetchCurrentUser, loginUser, logoutUser, registerUser } from '../services/auth.api';
+
+export type TravelPersona = 'solo' | 'friends_family' | 'group';
+
+const TRAVEL_PERSONA_KEY = 'packleader_travel_persona';
+const GMAPS_KEY_STORAGE = 'packleader_google_maps_api_key';
 
 interface AuthContextType {
   user: IUser | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  travelPersona: TravelPersona;
+  setTravelPersona: (mode: TravelPersona) => void;
+  googleMapsApiKey: string;
+  setGoogleMapsApiKey: (key: string) => void;
   signIn: (credentials: IUserLogin) => Promise<void>;
   signUp: (payload: IUserRegistration) => Promise<void>;
   logout: () => Promise<void>;
@@ -17,11 +26,41 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+export function personaToTravelMode(persona: TravelPersona): TravelMode {
+  switch (persona) {
+    case 'solo':
+      return TravelMode.SOLO;
+    case 'friends_family':
+      return TravelMode.FAMILY;
+    case 'group':
+    default:
+      return TravelMode.MOTORCYCLE;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<IUser | null>(null);
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(AUTH_TOKEN_KEY));
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [travelPersona, setTravelPersonaState] = useState<TravelPersona>(() => {
+    const saved = localStorage.getItem(TRAVEL_PERSONA_KEY);
+    if (saved === 'solo' || saved === 'friends_family' || saved === 'group') return saved;
+    return 'group';
+  });
+  const [googleMapsApiKey, setGoogleMapsApiKeyState] = useState<string>(
+    () => localStorage.getItem(GMAPS_KEY_STORAGE) || ''
+  );
+
+  const setTravelPersona = useCallback((mode: TravelPersona) => {
+    setTravelPersonaState(mode);
+    localStorage.setItem(TRAVEL_PERSONA_KEY, mode);
+  }, []);
+
+  const setGoogleMapsApiKey = useCallback((key: string) => {
+    setGoogleMapsApiKeyState(key);
+    localStorage.setItem(GMAPS_KEY_STORAGE, key);
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -89,6 +128,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         isAuthenticated,
         isLoading,
+        travelPersona,
+        setTravelPersona,
+        googleMapsApiKey,
+        setGoogleMapsApiKey,
         signIn,
         signUp,
         logout,

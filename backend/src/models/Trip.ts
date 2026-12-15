@@ -3,6 +3,8 @@ import {
   ITrip,
   ITripMember,
   ILocation,
+  ISelectedRouteSummary,
+  ITripHalt,
   TravelMode,
   TripStatus,
   UserRole,
@@ -21,8 +23,13 @@ export interface ITripDocument extends Document {
   leader: Types.ObjectId;
   members: ITripMemberDocument[];
   travelMode: TravelMode;
+  vehicleType?: 'bike' | 'car';
+  plannedMemberCount?: number;
   origin: ILocation;
   destination: ILocation;
+  routeSummary?: ISelectedRouteSummary;
+  halts?: ITripHalt[];
+  offlineMapCached?: boolean;
   status: TripStatus;
   inviteCode: string;
   scheduledStart?: Date;
@@ -91,6 +98,17 @@ const tripSchema = new Schema<ITripDocument, ITripModel>(
       enum: Object.values(TravelMode),
       default: TravelMode.ROAD_TRIP,
     },
+    vehicleType: {
+      type: String,
+      enum: ['bike', 'car'],
+      default: 'bike',
+    },
+    plannedMemberCount: {
+      type: Number,
+      default: 4,
+      min: 1,
+      max: 50,
+    },
     origin: {
       type: locationSchema,
       required: true,
@@ -98,6 +116,18 @@ const tripSchema = new Schema<ITripDocument, ITripModel>(
     destination: {
       type: locationSchema,
       required: true,
+    },
+    routeSummary: {
+      type: Schema.Types.Mixed,
+      default: undefined,
+    },
+    halts: {
+      type: [Schema.Types.Mixed],
+      default: [],
+    },
+    offlineMapCached: {
+      type: Boolean,
+      default: false,
     },
     status: {
       type: String,
@@ -143,6 +173,8 @@ tripSchema.methods.toTripResponse = function (): ITrip {
       isActive: m.isActive,
     })),
     travelMode: this.travelMode,
+    vehicleType: this.vehicleType || 'bike',
+    plannedMemberCount: this.plannedMemberCount || (this.members ? this.members.length : 1),
     origin: {
       coordinates: {
         latitude: this.origin?.coordinates?.latitude ?? 0,
@@ -159,6 +191,9 @@ tripSchema.methods.toTripResponse = function (): ITrip {
       address: this.destination?.address || '',
       name: this.destination?.name || '',
     },
+    routeSummary: this.routeSummary || undefined,
+    halts: this.halts || [],
+    offlineMapCached: Boolean(this.offlineMapCached),
     status: this.status,
     inviteCode: this.inviteCode,
     scheduledStart: this.scheduledStart ? this.scheduledStart.toISOString() : undefined,

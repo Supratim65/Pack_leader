@@ -22,177 +22,290 @@ export async function seedDemoData(): Promise<void> {
   const salt = await bcrypt.genSalt(10);
   const passwordHash = await bcrypt.hash('password123', salt);
 
-  console.log('👤 Creating Guide Demo Riders...');
+  console.log('👤 Creating Demo Travelers & Riders...');
   const users = await User.create([
     {
-      name: 'Alex "Maverick" Vance',
+      name: 'Supratim "Captain" Banerjee',
       email: 'maverick@packleader.app',
       passwordHash,
       preferredTravelMode: TravelMode.MOTORCYCLE,
       emergencyContacts: [
-        { name: 'Diana Vance', phone: '+1 (555) 901-2345', relationship: 'Spouse' },
+        { name: 'Riya Banerjee', phone: '+91 98300 11223', relationship: 'Family' },
       ],
     },
     {
-      name: 'Elena "Valkyrie" Rostova',
+      name: 'Aarav "Sweeper" Sen',
       email: 'valkyrie@packleader.app',
+      passwordHash,
+      preferredTravelMode: TravelMode.MOTORCYCLE,
+      emergencyContacts: [
+        { name: 'Vikram Sen', phone: '+91 98301 44556', relationship: 'Brother' },
+      ],
+    },
+    {
+      name: 'Kabir "Navigator" Roy',
+      email: 'ghost@packleader.app',
       passwordHash,
       preferredTravelMode: TravelMode.ROAD_TRIP,
       emergencyContacts: [
-        { name: 'Ivan Rostov', phone: '+1 (555) 432-1098', relationship: 'Brother' },
+        { name: 'Meera Roy', phone: '+91 98302 77889', relationship: 'Spouse' },
       ],
     },
     {
-      name: 'Marcus "Ghost" Chen',
-      email: 'ghost@packleader.app',
-      passwordHash,
-      preferredTravelMode: TravelMode.MOTORCYCLE,
-      emergencyContacts: [
-        { name: 'Mei Chen', phone: '+1 (555) 789-0123', relationship: 'Sister' },
-      ],
-    },
-    {
-      name: 'Sarah "Spark" Miller',
+      name: 'Ananya "Spark" Das',
       email: 'spark@packleader.app',
       passwordHash,
-      preferredTravelMode: TravelMode.MOTORCYCLE,
+      preferredTravelMode: TravelMode.FAMILY,
       emergencyContacts: [
-        { name: 'David Miller', phone: '+1 (555) 321-6547', relationship: 'Father' },
+        { name: 'Subrata Das', phone: '+91 98303 99001', relationship: 'Father' },
       ],
     },
   ]);
 
-  const [maverick, valkyrie, ghost, spark] = users;
+  const [captain, sweeper, navigator, spark] = users;
 
-  console.log('🗺️ Creating Showcase Expeditions...');
-  // 1. ACTIVE EXPEDITION: Pacific Coast Highway Convoy
+  console.log('🗺️ Creating Preset Indian Bike Expeditions...');
+  // 1. ACTIVE EXPEDITION: Kolkata -> Benaras (Varanasi)
   const activeTrip = await Trip.create({
-    name: 'Pacific Coast Highway & Big Sur Convoy',
-    leader: maverick._id,
+    name: 'Kolkata ➔ Benaras Grand Trunk Bike Ride',
+    leader: captain._id,
     travelMode: TravelMode.MOTORCYCLE,
+    vehicleType: 'bike',
+    plannedMemberCount: 4,
+    offlineMapCached: true,
     status: TripStatus.ACTIVE,
-    inviteCode: 'PAC101',
+    inviteCode: 'KOL101',
     origin: {
-      name: 'Twin Peaks Lookout, San Francisco',
-      address: '501 Twin Peaks Blvd, San Francisco, CA 94114',
-      coordinates: { latitude: 37.7544, longitude: -122.4477 },
+      name: 'Kolkata',
+      address: 'Vidyasagar Setu / Dankuni NH19 Gateway, Kolkata',
+      coordinates: { latitude: 22.5726, longitude: 88.3639 },
     },
     destination: {
-      name: 'Big Sur Coastal Camp',
-      address: 'Highway 1, Big Sur, CA 93920',
-      coordinates: { latitude: 36.2704, longitude: -121.8081 },
+      name: 'Benaras (Varanasi)',
+      address: 'Assi Ghat & Dashashwamedh, Varanasi, UP',
+      coordinates: { latitude: 25.3176, longitude: 82.9739 },
     },
+    routeSummary: {
+      routeId: 'kol-ben-express',
+      name: 'NH19 Grand Trunk Express (Fastest Bike Route)',
+      highways: 'NH19 (Asian Highway 1)',
+      viaCities: [
+        'Kolkata (Dankuni)',
+        'Bardhaman',
+        'Durgapur',
+        'Asansol',
+        'Dhanbad',
+        'Barhi',
+        'Sasaram',
+        'Mohania',
+        'Mughalsarai',
+        'Benaras (Varanasi)',
+      ],
+      distanceKm: 685,
+      durationMinutes: 700,
+      tag: 'Fastest & Safest',
+      coordinates: [
+        { latitude: 22.5726, longitude: 88.3639 },
+        { latitude: 22.6716, longitude: 88.3037 },
+        { latitude: 23.2324, longitude: 87.8615 },
+        { latitude: 23.5204, longitude: 87.3119 },
+        { latitude: 23.6889, longitude: 86.9661 },
+        { latitude: 23.7957, longitude: 86.4304 },
+        { latitude: 24.2961, longitude: 85.4150 },
+        { latitude: 24.9502, longitude: 84.0167 },
+        { latitude: 25.1741, longitude: 83.6238 },
+        { latitude: 25.2820, longitude: 83.1160 },
+        { latitude: 25.3176, longitude: 82.9739 },
+      ],
+    },
+    halts: [
+      {
+        id: 'h-ben-1',
+        name: 'Shaktigarh Highway Tea & Langcha Stop',
+        type: 'tea',
+        latitude: 23.2045,
+        longitude: 87.9332,
+        estimatedStopMins: 20,
+        notes: 'Morning tea & convoy check',
+      },
+      {
+        id: 'h-ben-2',
+        name: 'Topchanchi Lake & Parasnath Viewpoint',
+        type: 'scenic',
+        latitude: 23.9041,
+        longitude: 86.1955,
+        estimatedStopMins: 25,
+        notes: 'Scenic lake stop + fuel refill nearby',
+      },
+      {
+        id: 'h-ben-3',
+        name: 'Sasaram Grand Trunk Dhaba Lunch',
+        type: 'lunch',
+        latitude: 24.9502,
+        longitude: 84.0167,
+        estimatedStopMins: 45,
+        notes: 'Midway lunch break with bike bay',
+      },
+      {
+        id: 'h-ben-4',
+        name: 'Assi Ghat Heritage Night Halt, Benaras',
+        type: 'night_halt',
+        latitude: 25.2896,
+        longitude: 83.0067,
+        estimatedStopMins: 480,
+        notes: 'Night stay & Ganga Aarti meetup point',
+      },
+    ],
     members: [
-      { userId: maverick._id, name: maverick.name, role: UserRole.LEADER, joinedAt: new Date(Date.now() - 3600000 * 24), isActive: true },
-      { userId: valkyrie._id, name: valkyrie.name, role: UserRole.SWEEPER, joinedAt: new Date(Date.now() - 3600000 * 20), isActive: true },
-      { userId: ghost._id, name: ghost.name, role: UserRole.NAVIGATOR, joinedAt: new Date(Date.now() - 3600000 * 18), isActive: true },
-      { userId: spark._id, name: spark.name, role: UserRole.MEMBER, joinedAt: new Date(Date.now() - 3600000 * 12), isActive: true },
+      { userId: captain._id, name: captain.name, role: UserRole.LEADER, joinedAt: new Date(Date.now() - 3600000 * 12), isActive: true },
+      { userId: sweeper._id, name: sweeper.name, role: UserRole.SWEEPER, joinedAt: new Date(Date.now() - 3600000 * 10), isActive: true },
+      { userId: navigator._id, name: navigator.name, role: UserRole.NAVIGATOR, joinedAt: new Date(Date.now() - 3600000 * 9), isActive: true },
+      { userId: spark._id, name: spark.name, role: UserRole.MEMBER, joinedAt: new Date(Date.now() - 3600000 * 8), isActive: true },
     ],
     scheduledStart: new Date(Date.now() - 3600000 * 4),
-    scheduledEnd: new Date(Date.now() + 3600000 * 48),
+    scheduledEnd: new Date(Date.now() + 3600000 * 36),
     actualStart: new Date(Date.now() - 3600000 * 4),
   });
 
-  // 2. PLANNED EXPEDITION
+  // 2. PLANNED EXPEDITION: Kolkata -> Himachal Pradesh (Manali)
   await Trip.create({
-    name: 'High Sierra Alpine Pass Traverse',
-    leader: maverick._id,
-    travelMode: TravelMode.ROAD_TRIP,
+    name: 'Kolkata ➔ Himachal Pradesh Himalayan Ride',
+    leader: captain._id,
+    travelMode: TravelMode.MOTORCYCLE,
+    vehicleType: 'bike',
+    plannedMemberCount: 4,
+    offlineMapCached: true,
     status: TripStatus.PLANNED,
-    inviteCode: 'ALP202',
+    inviteCode: 'HIM202',
     origin: {
-      name: 'Lake Tahoe South Shore',
-      address: 'South Lake Tahoe, CA 96150',
-      coordinates: { latitude: 38.9399, longitude: -119.9772 },
+      name: 'Kolkata',
+      address: 'Kolkata NH19 Start Point',
+      coordinates: { latitude: 22.5726, longitude: 88.3639 },
     },
     destination: {
-      name: 'Yosemite Valley Rim',
-      address: 'Yosemite National Park, CA 95389',
-      coordinates: { latitude: 37.7456, longitude: -119.5936 },
+      name: 'Himachal Pradesh (Manali)',
+      address: 'Mall Road, Manali, Himachal Pradesh',
+      coordinates: { latitude: 32.2432, longitude: 77.1892 },
     },
-    members: [
-      { userId: maverick._id, name: maverick.name, role: UserRole.LEADER, joinedAt: new Date(), isActive: true },
-      { userId: valkyrie._id, name: valkyrie.name, role: UserRole.MEMBER, joinedAt: new Date(), isActive: true },
+    routeSummary: {
+      routeId: 'kol-hp-express',
+      name: 'NH19 Grand Trunk & Himalayan Express',
+      highways: 'NH19 ➔ NH44 ➔ NH205 ➔ NH3',
+      viaCities: [
+        'Kolkata',
+        'Asansol',
+        'Dhanbad',
+        'Varanasi',
+        'Prayagraj',
+        'Agra',
+        'New Delhi',
+        'Chandigarh',
+        'Mandi',
+        'Manali (Himachal)',
+      ],
+      distanceKm: 1915,
+      durationMinutes: 1950,
+      tag: 'Fastest & Best Highway',
+      coordinates: [
+        { latitude: 22.5726, longitude: 88.3639 },
+        { latitude: 23.6889, longitude: 86.9661 },
+        { latitude: 23.7957, longitude: 86.4304 },
+        { latitude: 25.3176, longitude: 82.9739 },
+        { latitude: 25.4358, longitude: 81.8463 },
+        { latitude: 27.1767, longitude: 78.0081 },
+        { latitude: 28.6139, longitude: 77.2090 },
+        { latitude: 30.7333, longitude: 76.7794 },
+        { latitude: 31.7087, longitude: 76.9320 },
+        { latitude: 32.2432, longitude: 77.1892 },
+      ],
+    },
+    halts: [
+      {
+        id: 'h-hp-1',
+        name: 'Asansol Rider Fuel & Check',
+        type: 'fuel',
+        latitude: 23.6889,
+        longitude: 86.9661,
+        estimatedStopMins: 20,
+        notes: 'Refuel before Jharkhand stretch',
+      },
+      {
+        id: 'h-hp-3',
+        name: 'Varanasi Ganga Riverside Night Halt',
+        type: 'night_halt',
+        latitude: 25.3176,
+        longitude: 82.9739,
+        estimatedStopMins: 480,
+        notes: 'Day 1 Night Halt',
+      },
+      {
+        id: 'h-hp-6',
+        name: 'Pandoh Dam & Beas Valley Overlook',
+        type: 'scenic',
+        latitude: 31.6710,
+        longitude: 77.0580,
+        estimatedStopMins: 25,
+        notes: 'Scenic viewpoint before Kullu',
+      },
     ],
-    scheduledStart: new Date(Date.now() + 3600000 * 24 * 7),
+    members: [
+      { userId: captain._id, name: captain.name, role: UserRole.LEADER, joinedAt: new Date(), isActive: true },
+      { userId: sweeper._id, name: sweeper.name, role: UserRole.SWEEPER, joinedAt: new Date(), isActive: true },
+    ],
+    scheduledStart: new Date(Date.now() + 3600000 * 24 * 5),
   });
 
-  // 3. COMPLETED EXPEDITION
-  await Trip.create({
-    name: 'Redwood Backcountry Trail Run',
-    leader: maverick._id,
-    travelMode: TravelMode.HIKING,
-    status: TripStatus.COMPLETED,
-    inviteCode: 'RED303',
-    origin: {
-      name: 'Muir Woods Entrance',
-      address: '1 Muir Woods Rd, Mill Valley, CA 94941',
-      coordinates: { latitude: 37.8970, longitude: -122.5811 },
-    },
-    destination: {
-      name: 'Stinson Beach Overlook',
-      address: 'Stinson Beach, CA 94970',
-      coordinates: { latitude: 37.9005, longitude: -122.6444 },
-    },
-    members: [
-      { userId: maverick._id, name: maverick.name, role: UserRole.LEADER, joinedAt: new Date(Date.now() - 3600000 * 24 * 5), isActive: false },
-      { userId: ghost._id, name: ghost.name, role: UserRole.MEMBER, joinedAt: new Date(Date.now() - 3600000 * 24 * 5), isActive: false },
-    ],
-    scheduledStart: new Date(Date.now() - 3600000 * 24 * 5),
-    actualEnd: new Date(Date.now() - 3600000 * 24 * 3),
-  });
-
-  console.log('💳 Seeding Convoy Expenses & Debt Ledger...');
+  console.log('💳 Seeding Convoy Expenses & Participant Breakdown...');
   const allParticipants = [
-    { userId: maverick._id, name: maverick.name },
-    { userId: valkyrie._id, name: valkyrie.name },
-    { userId: ghost._id, name: ghost.name },
+    { userId: captain._id, name: captain.name },
+    { userId: sweeper._id, name: sweeper.name },
+    { userId: navigator._id, name: navigator.name },
     { userId: spark._id, name: spark.name },
   ];
 
   await Expense.create([
     {
       tripId: activeTrip._id,
-      paidBy: maverick._id,
-      paidByName: maverick.name,
+      paidBy: captain._id,
+      paidByName: captain.name,
       participants: allParticipants,
       category: ExpenseCategory.FUEL,
-      amount: 94.50,
-      currency: 'USD',
-      description: 'Convoy Premium Gas Refill - Shell Half Moon Bay',
+      amount: 3200,
+      currency: 'INR',
+      description: 'Convoy Petrol Refill (4 Bikes) — Asansol NH19 Pump',
       date: new Date(Date.now() - 3600000 * 3),
     },
     {
       tripId: activeTrip._id,
-      paidBy: valkyrie._id,
-      paidByName: valkyrie.name,
+      paidBy: sweeper._id,
+      paidByName: sweeper.name,
       participants: allParticipants,
       category: ExpenseCategory.FOOD,
-      amount: 86.20,
-      currency: 'USD',
-      description: 'Coastal Roadhouse Team Lunch & Refreshments',
+      amount: 1840,
+      currency: 'INR',
+      description: 'Shaktigarh Breakfast & Sasaram Dhaba Lunch',
       date: new Date(Date.now() - 3600000 * 2),
     },
     {
       tripId: activeTrip._id,
-      paidBy: ghost._id,
-      paidByName: ghost.name,
+      paidBy: navigator._id,
+      paidByName: navigator.name,
       participants: allParticipants,
       category: ExpenseCategory.ACCOMMODATION,
-      amount: 140.00,
-      currency: 'USD',
-      description: 'Big Sur State Park Campsite Permit (2 Nights)',
+      amount: 4800,
+      currency: 'INR',
+      description: 'Assi Ghat Heritage Rider Hostel (Night Halt)',
       date: new Date(Date.now() - 3600000 * 1),
     },
     {
       tripId: activeTrip._id,
-      paidBy: maverick._id,
-      paidByName: maverick.name,
+      paidBy: captain._id,
+      paidByName: captain.name,
       participants: allParticipants,
       category: ExpenseCategory.TOLL,
-      amount: 36.00,
-      currency: 'USD',
-      description: 'Highway Express Fastrak Tolls & Passes',
+      amount: 760,
+      currency: 'INR',
+      description: 'NH19 Highway Express Tolls & Ghat Parking',
       date: new Date(Date.now() - 3600000 * 2),
     },
     {
@@ -201,42 +314,28 @@ export async function seedDemoData(): Promise<void> {
       paidByName: spark.name,
       participants: allParticipants,
       category: ExpenseCategory.OTHER,
-      amount: 48.30,
-      currency: 'USD',
-      description: 'Emergency Tire Repair Kit & CO2 Cartridges',
+      amount: 1200,
+      currency: 'INR',
+      description: 'Chain Lube, Puncture Kit & First-Aid Supplies',
       date: new Date(Date.now() - 3600000 * 1),
     },
   ]);
 
-  console.log('🚨 Seeding Safety SOS Record...');
+  console.log('🚨 Seeding Safety SOS History...');
   await SosAlert.create({
     userId: spark._id,
     userName: spark.name,
     tripId: activeTrip._id,
-    latitude: 36.9741,
-    longitude: -122.0308,
+    latitude: 23.9041,
+    longitude: 86.1955,
     status: SOSStatus.RESOLVED,
-    message: 'Temporary gravel slide on coastal curve — Rider OK, convoy regrouped',
+    message: 'Minor rear puncture near Topchanchi — Repaired & Convoy Resumed',
     resolvedAt: new Date(Date.now() - 3600000 * 1),
   });
 
-  console.log(`
-╔════════════════════════════════════════════════════════════════╗
-║         ✨ GUIDE PRESENTATION DEMO DATA INITIALIZED!           ║
-╠════════════════════════════════════════════════════════════════╣
-║  Rider 1 (Leader):    maverick@packleader.app / password123   ║
-║  Rider 2 (Sweeper):   valkyrie@packleader.app / password123   ║
-║  Rider 3 (Navigator): ghost@packleader.app / password123      ║
-║  Rider 4 (Member):    spark@packleader.app / password123      ║
-║                                                                ║
-║  Active Expedition:   "Pacific Coast Highway & Big Sur Convoy" ║
-║  Invite Code:         PAC101                                   ║
-║  Pre-loaded Expenses: 5 ($405.00 total) with debt settlements ║
-╚════════════════════════════════════════════════════════════════╝
-  `);
+  console.log('✨ Demo seed complete (Kolkata -> Benaras & Kolkata -> Himachal Pradesh)!');
 }
 
-// Run if called directly
 if (require.main === module) {
   seedDemoData()
     .then(() => process.exit(0))

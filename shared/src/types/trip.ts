@@ -20,6 +20,35 @@ export interface ILocation {
 }
 
 /**
+ * Stopping point / halt along a trip route.
+ */
+export type HaltType = 'lunch' | 'scenic' | 'night_halt' | 'fuel' | 'tea';
+
+export interface ITripHalt {
+  id: string;
+  name: string;
+  type: HaltType;
+  latitude: number;
+  longitude: number;
+  estimatedStopMins?: number;
+  notes?: string;
+}
+
+/**
+ * Selected route metadata stored on the trip room.
+ */
+export interface ISelectedRouteSummary {
+  routeId: string;
+  name: string;
+  highways: string;
+  viaCities: string[];
+  distanceKm: number;
+  durationMinutes: number;
+  tag?: string;
+  coordinates: ICoordinates[];
+}
+
+/**
  * A member's participation in a trip.
  */
 export interface ITripMember {
@@ -40,8 +69,13 @@ export interface ITrip {
   leader: string;
   members: ITripMember[];
   travelMode: TravelMode;
+  vehicleType?: 'bike' | 'car';
+  plannedMemberCount?: number;
   origin: ILocation;
   destination: ILocation;
+  routeSummary?: ISelectedRouteSummary;
+  halts?: ITripHalt[];
+  offlineMapCached?: boolean;
   status: TripStatus;
   /** Invite code for joining the trip */
   inviteCode: string;
@@ -59,8 +93,13 @@ export interface ITrip {
 export interface ICreateTrip {
   name: string;
   travelMode: TravelMode;
+  vehicleType?: 'bike' | 'car';
+  plannedMemberCount?: number;
   origin: ILocation;
   destination: ILocation;
+  routeSummary?: ISelectedRouteSummary;
+  halts?: ITripHalt[];
+  offlineMapCached?: boolean;
   scheduledStart?: string;
   scheduledEnd?: string;
 }

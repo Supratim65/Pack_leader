@@ -29,6 +29,8 @@ export class TripService {
       leader: new Types.ObjectId(userId),
       members: [leaderMember],
       travelMode: data.travelMode || TravelMode.ROAD_TRIP,
+      vehicleType: data.vehicleType || (data.travelMode === TravelMode.MOTORCYCLE ? 'bike' : 'car'),
+      plannedMemberCount: data.plannedMemberCount || 1,
       origin: {
         coordinates: {
           latitude: data.origin?.coordinates?.latitude ?? 0,
@@ -45,6 +47,9 @@ export class TripService {
         address: data.destination?.address || '',
         name: data.destination?.name || '',
       },
+      routeSummary: data.routeSummary || undefined,
+      halts: data.halts || [],
+      offlineMapCached: Boolean(data.offlineMapCached),
       status: TripStatus.PLANNED,
       inviteCode,
       scheduledStart: data.scheduledStart ? new Date(data.scheduledStart) : undefined,
@@ -239,6 +244,11 @@ export class TripService {
 
     if (data.name !== undefined) trip.name = data.name.trim();
     if (data.travelMode !== undefined) trip.travelMode = data.travelMode;
+    if (data.vehicleType !== undefined) trip.vehicleType = data.vehicleType;
+    if (data.plannedMemberCount !== undefined) trip.plannedMemberCount = data.plannedMemberCount;
+    if (data.routeSummary !== undefined) trip.routeSummary = data.routeSummary;
+    if (data.halts !== undefined) trip.halts = data.halts;
+    if (data.offlineMapCached !== undefined) trip.offlineMapCached = data.offlineMapCached;
     if (data.origin !== undefined) {
       trip.origin = {
         name: data.origin.name || trip.origin.name,
