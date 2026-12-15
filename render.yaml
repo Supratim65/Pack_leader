@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: pack-leader-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run shared:build && npm run backend:build
+    startCommand: node backend/dist/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false

@@ -31,7 +31,7 @@ export const env = {
   googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || '',
 
   // CORS
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:8081',
+  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
 
   // Rate limiting
   rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
@@ -78,4 +78,20 @@ export function validateEnvironment(): void {
     errors.forEach((e) => console.error(`❌ ${e}`));
     throw new Error('Environment validation failed. See errors above.');
   }
+}
+
+/**
+ * Parse CORS_ORIGIN (supports '*', single origin, or comma-separated list).
+ * Returns `true` for '*' so `credentials: true` reflects the request origin cleanly.
+ */
+export function getCorsOriginOption(rawOrigin: string = env.corsOrigin): boolean | string | string[] {
+  const trimmed = rawOrigin.trim();
+  if (!trimmed || trimmed === '*') {
+    return true;
+  }
+  const origins = trimmed
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return origins.length === 1 ? origins[0] : origins;
 }

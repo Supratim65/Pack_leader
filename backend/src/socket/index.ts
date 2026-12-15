@@ -2,7 +2,7 @@ import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { SocketEvents } from '@packleader/shared';
 import { logger } from '../utils/logger';
-import { env } from '../config/environment';
+import { getCorsOriginOption } from '../config/environment';
 import { registerLocationHandlers } from './location.handler';
 import { registerAlertHandlers } from './alert.handler';
 
@@ -14,7 +14,7 @@ let io: SocketIOServer | null = null;
 export function initializeSocket(httpServer: HttpServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.corsOrigin,
+      origin: getCorsOriginOption(),
       methods: ['GET', 'POST'],
       credentials: true,
     },

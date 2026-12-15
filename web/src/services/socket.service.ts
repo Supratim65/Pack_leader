@@ -10,8 +10,17 @@ export function connectSocket(token?: string): Socket {
   }
 
   const effectiveToken = token || localStorage.getItem(AUTH_TOKEN_KEY) || undefined;
+  const rawSocketUrl = (
+    import.meta.env.VITE_SOCKET_URL ||
+    import.meta.env.VITE_API_URL ||
+    ''
+  )
+    .trim()
+    .replace(/\/api\/?$/, '')
+    .replace(/\/+$/, '');
+  const socketOrigin = rawSocketUrl || window.location.origin;
 
-  socket = io(window.location.origin, {
+  socket = io(socketOrigin, {
     transports: ['websocket', 'polling'],
     autoConnect: true,
     reconnection: true,

@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
-import { env } from './config/environment';
+import { env, getCorsOriginOption } from './config/environment';
 import routes from './routes';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 
@@ -13,13 +13,16 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler';
 export function createApp(): express.Application {
   const app = express();
 
+  // Required behind Render / reverse proxies so express-rate-limit reads X-Forwarded-For cleanly
+  app.set('trust proxy', 1);
+
   // Security headers
   app.use(helmet());
 
   // CORS
   app.use(
     cors({
-      origin: env.corsOrigin,
+      origin: getCorsOriginOption(),
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
@@ -49,6 +52,11 @@ export function createApp(): express.Application {
     legacyHeaders: false,
   });
   app.use('/api/', limiter);
+
+  // Root banner for Render / platform probes
+  app.get('/', (_req, res) => {
+    res.json({ success: true, service: 'Pack Leader API', health: '/api/health' });
+  });
 
   // API routes
   app.use('/api', routes);

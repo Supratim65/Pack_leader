@@ -2,12 +2,19 @@ import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosError } from 'ax
 
 export const AUTH_TOKEN_KEY = 'packleader_auth_token';
 
+const rawApiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE_URL = rawApiBase
+  ? rawApiBase.endsWith('/api')
+    ? rawApiBase
+    : `${rawApiBase}/api`
+  : '/api';
+
 /**
  * Axios API client configured for Web.
- * Uses relative URL /api which Vite proxies to http://localhost:3000/api.
+ * Uses VITE_API_URL in production (Vercel -> Render) or /api Vite proxy locally.
  */
 export const apiClient: AxiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
