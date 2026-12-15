@@ -114,7 +114,7 @@ export function AppShell({
                     fontWeight: active ? 700 : 500,
                     cursor: 'pointer',
                     background: active ? 'var(--bg-elevated)' : 'transparent',
-                    color: active ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                    color: active ? 'var(--primary)' : 'var(--text-secondary)',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -146,8 +146,8 @@ export function AppShell({
                   padding: '10px 12px',
                   borderRadius: 10,
                   border: 'none',
-                  borderLeft: isActive ? '3px solid var(--orange-primary)' : '3px solid transparent',
-                  background: isActive ? 'var(--orange-tint)' : 'transparent',
+                  borderLeft: isActive ? '3px solid var(--primary)' : '3px solid transparent',
+                  background: isActive ? 'var(--bg-secondary)' : 'transparent',
                   color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
                   fontWeight: isActive ? 700 : 500,
                   fontSize: 13.5,
@@ -156,7 +156,7 @@ export function AppShell({
                   transition: 'all 0.15s ease',
                 }}
               >
-                <span style={{ color: isActive ? 'var(--orange-primary)' : 'var(--text-secondary)', display: 'flex' }}>
+                <span style={{ color: isActive ? 'var(--primary)' : 'var(--text-secondary)', display: 'flex' }}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -172,7 +172,7 @@ export function AppShell({
             className="btn btn-secondary"
             style={{ width: '100%', justifyContent: 'flex-start', padding: '9px 12px', fontSize: 12.5 }}
           >
-            <GraduationCap size={16} color="#FF8A00" />
+            <GraduationCap size={16} color="var(--primary)" />
             <span>Platform Architecture</span>
           </button>
 
@@ -193,11 +193,11 @@ export function AppShell({
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <User size={15} color="#3D83B9" />
+              <User size={15} color="var(--primary)" />
               <span>{user?.name?.split(' ')[0] || 'Profile'}</span>
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: socketConnected ? 'var(--success)' : 'var(--orange-secondary)' }}>
-              <span className={socketConnected ? 'pulsing-dot' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: socketConnected ? 'var(--success)' : 'var(--orange-secondary)' }} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: socketConnected ? 'var(--success)' : 'var(--text-secondary)' }}>
+              <span className={socketConnected ? 'pulsing-dot' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: socketConnected ? 'var(--success)' : 'var(--border-color)' }} />
               {socketConnected ? 'Live' : 'Sync'}
             </span>
           </button>
@@ -296,7 +296,7 @@ export function AppShell({
                 height: '100%',
                 border: 'none',
                 background: 'transparent',
-                color: isActive ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',

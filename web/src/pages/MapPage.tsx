@@ -124,9 +124,9 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
     const coords = getTripRouteCoords(activeTrip);
     const latLngs: [number, number][] = coords.map((c) => [c.latitude, c.longitude]);
 
-    L.polyline(latLngs, { color: '#7C2D12', weight: 8, opacity: 0.35 }).addTo(group);
+    L.polyline(latLngs, { color: 'var(--primary)', weight: 8, opacity: 0.35 }).addTo(group);
     const line = L.polyline(latLngs, {
-      color: '#FF8A00',
+      color: 'var(--primary)',
       weight: 5,
       opacity: 0.95,
     }).addTo(group);
@@ -134,14 +134,14 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
     if (latLngs.length > 0) {
       L.marker(latLngs[0], {
         icon: L.divIcon({
-          html: `<div style="background:#25C47A;color:#0B1018;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid #F5F7FA;white-space:nowrap;">START: ${activeTrip?.origin?.name || 'Kolkata'}</div>`,
+          html: `<div style="background:var(--primary);color:#FFFFFF;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid var(--bg-card);white-space:nowrap;">START: ${activeTrip?.origin?.name || 'Kolkata'}</div>`,
           iconAnchor: [40, 12],
         }),
       }).addTo(group);
 
       L.marker(latLngs[latLngs.length - 1], {
         icon: L.divIcon({
-          html: `<div style="background:#F04444;color:#FFFFFF;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid #F5F7FA;white-space:nowrap;">DEST: ${activeTrip?.destination?.name || 'Benaras'}</div>`,
+          html: `<div style="background:#B01A1A;color:#FFFFFF;padding:4px 10px;border-radius:16px;font-weight:800;font-size:11px;border:2px solid var(--bg-card);white-space:nowrap;">DEST: ${activeTrip?.destination?.name || 'Benaras'}</div>`,
           iconAnchor: [40, 12],
         }),
       }).addTo(group);
@@ -151,7 +151,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
       const meta = HALT_TYPE_META[h.type] || HALT_TYPE_META.lunch;
       L.marker([h.latitude, h.longitude], {
         icon: L.divIcon({
-          html: `<div style="background:#151F2C;color:#F5F7FA;padding:3px 8px;border-radius:14px;font-size:11px;font-weight:700;border:2px solid #FF8A00;white-space:nowrap;">${meta.emoji} ${h.name.split(' ')[0]}</div>`,
+          html: `<div style="background:var(--bg-card);color:#252D29;padding:3px 8px;border-radius:14px;font-size:11px;font-weight:700;border:2px solid var(--primary);white-space:nowrap;">${meta.emoji} ${h.name.split(' ')[0]}</div>`,
           iconAnchor: [30, 12],
         }),
       })
@@ -350,20 +350,20 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
       let marker = markersRef.current.get(m.userId);
 
       const roleIcon = m.role === UserRole.LEADER ? '👑' : m.role === UserRole.SWEEPER ? '🛡️' : m.role === UserRole.NAVIGATOR ? '🧭' : '🏍️';
-      const roleColor = m.role === UserRole.LEADER ? '#FF8A00' : m.role === UserRole.SWEEPER ? '#3D83B9' : m.role === UserRole.NAVIGATOR ? '#25C47A' : '#FF9D24';
+      const roleColor = m.role === UserRole.LEADER ? 'var(--primary)' : m.role === UserRole.SWEEPER ? 'var(--secondary)' : m.role === UserRole.NAVIGATOR ? 'var(--primary)' : 'var(--border-color)';
 
       const customHtmlIcon = L.divIcon({
         html: `
           <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
             <div style="
-              background: #151F2C; border: 2.5px solid ${roleColor}; border-radius: 50%;
+              background: var(--bg-card); border: 2.5px solid ${roleColor}; border-radius: 50%;
               width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
               font-size: 17px; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
             ">${roleIcon}</div>
             <div style="
-              margin-top: 3px; background: #0B1018; border: 1px solid ${roleColor};
+              margin-top: 3px; background: var(--bg-card); border: 1px solid ${roleColor};
               padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: 700;
-              color: #F5F7FA; white-space: nowrap;
+              color: var(--text-primary); white-space: nowrap;
             ">${m.name.split(' ')[0]} • ${Math.round(speed || 0)} km/h</div>
           </div>
         `,
@@ -445,7 +445,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
               className="btn btn-secondary"
               style={{ padding: '8px 12px', fontSize: 12 }}
             >
-              <Crosshair size={14} color="#FF8A00" />
+              <Crosshair size={14} color="var(--primary)" />
               <span>My Location</span>
             </button>
 
@@ -465,15 +465,15 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
           </div>
 
           <div style={{
-            pointerEvents: 'auto', display: 'flex', background: 'rgba(17,25,37,0.94)',
+            pointerEvents: 'auto', display: 'flex', background: 'var(--bg-card)',
             border: '1px solid var(--border-color)', borderRadius: 10, padding: 3, boxShadow: 'var(--shadow-md)',
           }}>
             <button
               onClick={() => setMapStyle('google')}
               style={{
                 padding: '6px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11.5, fontWeight: 700,
-                background: mapStyle === 'google' ? 'var(--orange-primary)' : 'transparent',
-                color: mapStyle === 'google' ? '#0B1018' : 'var(--text-secondary)',
+                background: mapStyle === 'google' ? 'var(--primary)' : 'transparent',
+                color: mapStyle === 'google' ? '#FFFFFF' : 'var(--text-secondary)',
                 display: 'flex', alignItems: 'center', gap: 4,
               }}
             >
@@ -483,7 +483,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
               onClick={() => setMapStyle('dark')}
               style={{
                 padding: '6px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 11.5, fontWeight: 700,
-                background: mapStyle === 'dark' ? 'var(--nav-blue)' : 'transparent',
+                background: mapStyle === 'dark' ? 'var(--secondary)' : 'transparent',
                 color: mapStyle === 'dark' ? '#FFFFFF' : 'var(--text-secondary)',
                 display: 'flex', alignItems: 'center', gap: 4,
               }}
@@ -499,7 +499,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
         <div style={{ padding: '16px 18px 14px', borderBottom: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Radio size={16} color="#FF8A00" />
+              <Radio size={16} color="var(--primary)" />
               <h2 style={{ fontSize: 15, fontWeight: 800 }}>Expedition Control</h2>
             </div>
             <span className="badge badge-active" style={{ fontSize: 10 }}>
@@ -513,7 +513,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
           </div>
           {activeTrip?.routeSummary && (
             <div style={{ display: 'flex', gap: 12, fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 4 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--orange-secondary)', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--secondary)', fontFamily: 'var(--font-mono)' }}>
                 <Navigation size={11} /> {activeTrip.routeSummary.distanceKm} km
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -534,7 +534,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
 
           <div style={{ background: 'var(--bg-card)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-color)' }}>
             <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 700 }}>PACK SPREAD</div>
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--orange-primary)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--secondary)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>
               {packSummary?.maxSpreadMeters || 120}m
             </div>
           </div>
@@ -572,7 +572,7 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
                   style={{ padding: '6px 9px', fontSize: 11 }}
                   title="Locate on map"
                 >
-                  <Crosshair size={13} color="#FF8A00" />
+                  <Crosshair size={13} color="var(--primary)" />
                 </button>
               </div>
             ))}

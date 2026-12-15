@@ -500,7 +500,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
           <div className="card">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <span style={{
-                width: 24, height: 24, borderRadius: '50%', background: 'var(--orange-primary)', color: '#0B1018',
+                width: 24, height: 24, borderRadius: '50%', background: 'var(--primary)', color: '#FFFFFF',
                 fontWeight: 800, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center'
               }}>1</span>
               <h2 style={{ fontSize: 16, fontWeight: 700 }}>Ride Identity, Crew Size & Vehicle</h2>
@@ -535,7 +535,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                     <div style={{
                       flex: 1, textAlign: 'center', background: 'var(--bg-input)',
                       border: '1px solid var(--border-color)', borderRadius: 8, padding: '8px 0',
-                      fontWeight: 800, fontSize: 15, color: 'var(--orange-primary)', fontFamily: 'var(--font-mono)',
+                      fontWeight: 800, fontSize: 15, color: 'var(--primary)', fontFamily: 'var(--font-mono)',
                     }}>
                       <Users size={13} style={{ display: 'inline', marginRight: 6 }} />
                       {memberCount}
@@ -559,9 +559,9 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                       onClick={() => setVehicleType('bike')}
                       style={{
                         padding: '9px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 700,
-                        border: `1.5px solid ${vehicleType === 'bike' ? 'var(--orange-primary)' : 'var(--border-color)'}`,
-                        background: vehicleType === 'bike' ? 'var(--orange-tint)' : 'var(--bg-input)',
-                        color: vehicleType === 'bike' ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                        border: `1.5px solid ${vehicleType === 'bike' ? 'var(--primary)' : 'var(--border-color)'}`,
+                        background: vehicleType === 'bike' ? 'var(--bg-secondary)' : 'var(--bg-input)',
+                        color: vehicleType === 'bike' ? 'var(--primary)' : 'var(--text-secondary)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
                       }}
                     >
@@ -572,9 +572,9 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                       onClick={() => setVehicleType('car')}
                       style={{
                         padding: '9px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 700,
-                        border: `1.5px solid ${vehicleType === 'car' ? 'var(--orange-primary)' : 'var(--border-color)'}`,
-                        background: vehicleType === 'car' ? 'var(--orange-tint)' : 'var(--bg-input)',
-                        color: vehicleType === 'car' ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                        border: `1.5px solid ${vehicleType === 'car' ? 'var(--primary)' : 'var(--border-color)'}`,
+                        background: vehicleType === 'car' ? 'var(--bg-secondary)' : 'var(--bg-input)',
+                        color: vehicleType === 'car' ? 'var(--primary)' : 'var(--text-secondary)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
                       }}
                     >
@@ -591,12 +591,12 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{
-                  width: 24, height: 24, borderRadius: '50%', background: 'var(--orange-primary)', color: '#0B1018',
+                  width: 24, height: 24, borderRadius: '50%', background: 'var(--primary)', color: '#FFFFFF',
                   fontWeight: 800, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center'
                 }}>2</span>
                 <h2 style={{ fontSize: 16, fontWeight: 700 }}>Origin & Destination</h2>
               </div>
-              <span style={{ fontSize: 11, color: 'var(--success)', fontWeight: 600 }}>
+              <span style={{ fontSize: 11, color: 'var(--secondary)', fontWeight: 600 }}>
                 Type city initials (K, H, B...)
               </span>
             </div>
@@ -606,7 +606,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                 type="button"
                 onClick={() => applyPresetRoute('himachal')}
                 className="btn btn-secondary"
-                style={{ fontSize: 12, padding: '6px 12px', borderColor: 'var(--orange-border)', color: 'var(--orange-secondary)' }}
+                style={{ fontSize: 12, padding: '6px 12px', borderColor: 'var(--border-color)', color: 'var(--primary)' }}
               >
                 <Sparkles size={13} /> Preset 1: Kolkata ➔ Himachal Pradesh
               </button>
@@ -614,7 +614,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                 type="button"
                 onClick={() => applyPresetRoute('benaras')}
                 className="btn btn-secondary"
-                style={{ fontSize: 12, padding: '6px 12px', borderColor: 'rgba(37,196,122,0.4)', color: 'var(--success)' }}
+                style={{ fontSize: 12, padding: '6px 12px', borderColor: 'rgba(37,196,122,0.4)', color: 'var(--secondary)' }}
               >
                 <Sparkles size={13} /> Preset 2: Kolkata ➔ Benaras
               </button>
@@ -799,9 +799,9 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                       onClick={() => setSmartPref(pref.id)}
                       style={{
                         padding: '5px 11px', borderRadius: 999, fontSize: 11.5, fontWeight: 600, cursor: 'pointer',
-                        border: `1px solid ${active ? 'var(--orange-primary)' : 'var(--border-color)'}`,
-                        background: active ? 'var(--orange-tint)' : 'var(--bg-secondary)',
-                        color: active ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                        border: `1px solid ${active ? 'var(--primary)' : 'var(--border-color)'}`,
+                        background: active ? 'var(--bg-secondary)' : 'var(--bg-secondary)',
+                        color: active ? 'var(--primary)' : 'var(--text-secondary)',
                       }}
                     >
                       {pref.label}
@@ -825,8 +825,8 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                         cursor: 'pointer',
                         padding: 15,
                         borderRadius: 12,
-                        background: isSelected ? 'rgba(255, 138, 0, 0.08)' : 'var(--bg-secondary)',
-                        border: `1.5px solid ${isSelected ? 'var(--orange-primary)' : 'var(--border-color)'}`,
+                        background: isSelected ? 'var(--bg-secondary)' : 'var(--bg-secondary)',
+                        border: `1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border-color)'}`,
                         transition: 'all 0.16s ease',
                       }}
                     >
@@ -835,7 +835,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <span style={{
                               width: 10, height: 10, borderRadius: '50%',
-                              background: isSelected ? 'var(--orange-primary)' : 'var(--nav-blue)',
+                              background: isSelected ? 'var(--primary)' : 'var(--secondary)',
                             }} />
                             <span style={{ fontSize: 14.5, fontWeight: 700 }}>{bundle.route.name}</span>
                             {bundle.route.tag && (
@@ -844,7 +844,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                               </span>
                             )}
                           </div>
-                          <div style={{ fontSize: 12, color: isSelected ? 'var(--orange-secondary)' : '#6DB3E8', fontWeight: 600, marginTop: 4 }}>
+                          <div style={{ fontSize: 12, color: isSelected ? 'var(--secondary)' : 'var(--text-secondary)', fontWeight: 600, marginTop: 4 }}>
                             {bundle.route.highways} • {bundle.terrainNote}
                           </div>
                         </div>
@@ -865,7 +865,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                         borderTop: '1px solid var(--border-color)', fontSize: 11.5, color: 'var(--text-secondary)',
                       }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                          <Fuel size={12} color="#FF8A00" /> Est. Fuel: <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>₹{fuelInr.toLocaleString('en-IN')}</strong>
+                          <Fuel size={12} color="var(--primary)" /> Est. Fuel: <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>₹{fuelInr.toLocaleString('en-IN')}</strong>
                         </span>
                         <span>Mode: <strong>{vehicleType === 'bike' ? 'Motorcycle' : 'Car'}</strong></span>
                         <span>Scenic Rating: <strong style={{ color: 'var(--success)' }}>{idx === 1 ? '9.4/10' : '8.2/10'}</strong></span>
@@ -1039,8 +1039,8 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                     onClick={() => setMapStyle('google')}
                     style={{
                       padding: '4px 8px', borderRadius: 6, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
-                      background: mapStyle === 'google' ? 'var(--orange-primary)' : 'transparent',
-                      color: mapStyle === 'google' ? '#0B1018' : 'var(--text-secondary)',
+                      background: mapStyle === 'google' ? 'var(--primary)' : 'transparent',
+                      color: mapStyle === 'google' ? '#FFFFFF' : 'var(--text-secondary)',
                       display: 'flex', alignItems: 'center', gap: 4
                     }}
                   >
@@ -1051,7 +1051,7 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
                     onClick={() => setMapStyle('dark')}
                     style={{
                       padding: '4px 8px', borderRadius: 6, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
-                      background: mapStyle === 'dark' ? 'var(--nav-blue)' : 'transparent',
+                      background: mapStyle === 'dark' ? 'var(--secondary)' : 'transparent',
                       color: mapStyle === 'dark' ? '#FFFFFF' : 'var(--text-secondary)',
                       display: 'flex', alignItems: 'center', gap: 4
                     }}
@@ -1086,10 +1086,10 @@ export function PlanRidePage({ onBack, onTripCreated }: PlanRidePageProps) {
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 10, height: 3, background: '#FF8A00', display: 'inline-block' }} /> Selected
+                  <span style={{ width: 10, height: 3, background: 'var(--primary)', display: 'inline-block' }} /> Selected
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 10, height: 3, background: '#3D83B9', display: 'inline-block' }} /> Alt
+                  <span style={{ width: 10, height: 3, background: 'var(--secondary)', display: 'inline-block' }} /> Alt
                 </span>
               </span>
             </div>

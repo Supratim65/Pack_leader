@@ -163,7 +163,7 @@ export function DashboardPage({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
         style={{
-          background: 'linear-gradient(135deg, #151F2C 0%, #111925 65%, #1B2736 100%)',
+          background: 'var(--bg-secondary)',
           border: '1px solid var(--border-color)',
           borderRadius: 16,
           padding: '24px 26px',
@@ -181,7 +181,7 @@ export function DashboardPage({
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
             <span style={{
               fontSize: 11, fontWeight: 700, color: pInfo.color,
-              background: `${pInfo.color}1c`, border: `1px solid ${pInfo.color}44`,
+              background: `${pInfo.color}2e`, border: `1px solid ${pInfo.color}66`,
               padding: '3px 10px', borderRadius: 999, letterSpacing: '0.04em',
             }}>
               {pInfo.badge}
@@ -196,7 +196,7 @@ export function DashboardPage({
                     padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: 'pointer',
                     border: '1px solid var(--border-color)',
                     background: travelPersona === m ? 'var(--bg-elevated)' : 'transparent',
-                    color: travelPersona === m ? 'var(--orange-primary)' : 'var(--text-secondary)',
+                    color: travelPersona === m ? 'var(--primary)' : 'var(--text-secondary)',
                   }}
                 >
                   {m === 'solo' ? 'Solo' : m === 'friends_family' ? 'Family' : 'Group'}
@@ -316,8 +316,8 @@ export function DashboardPage({
       <section className="pl-four-col" style={{ marginBottom: 22 }}>
         <div onClick={onOpenPlanRide} className="card card-interactive" style={{ cursor: 'pointer' }}>
           <div style={{
-            width: 38, height: 38, borderRadius: 10, background: 'var(--orange-tint)',
-            color: 'var(--orange-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+            width: 38, height: 38, borderRadius: 10, background: 'var(--bg-secondary)',
+            color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
             <Compass size={20} />
           </div>
@@ -325,15 +325,15 @@ export function DashboardPage({
           <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 5, lineHeight: 1.5 }}>
             Build ride rooms, assign Captain & crew roles, and mark Lunch, Scenic & Night Halts.
           </p>
-          <div style={{ marginTop: 12, fontSize: 12, fontWeight: 700, color: 'var(--orange-primary)', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div style={{ marginTop: 12, fontSize: 12, fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: 5 }}>
             Plan a New Ride <ArrowRight size={13} />
           </div>
         </div>
 
         <div onClick={() => setActiveTab('map')} className="card card-interactive" style={{ cursor: 'pointer' }}>
           <div style={{
-            width: 38, height: 38, borderRadius: 10, background: 'var(--nav-blue-tint)',
-            color: 'var(--nav-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+            width: 38, height: 38, borderRadius: 10, background: 'var(--bg-secondary)',
+            color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
             <Navigation size={20} />
           </div>
@@ -341,14 +341,14 @@ export function DashboardPage({
           <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 5, lineHeight: 1.5 }}>
             Compare fastest, cheapest & scenic routes with live Geoapify maps and pack radar.
           </p>
-          <div style={{ marginTop: 12, fontSize: 12, fontWeight: 700, color: '#6DB3E8', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div style={{ marginTop: 12, fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
             Open Live Map <ArrowRight size={13} />
           </div>
         </div>
 
         <div onClick={() => setActiveTab('expenses')} className="card card-interactive" style={{ cursor: 'pointer' }}>
           <div style={{
-            width: 38, height: 38, borderRadius: 10, background: 'var(--success-tint)',
+            width: 38, height: 38, borderRadius: 10, background: 'var(--bg-secondary)',
             color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
             <Wallet size={20} />
@@ -364,7 +364,7 @@ export function DashboardPage({
 
         <div onClick={() => setActiveTab('safety')} className="card card-interactive" style={{ cursor: 'pointer' }}>
           <div style={{
-            width: 38, height: 38, borderRadius: 10, background: 'var(--danger-tint)',
+            width: 38, height: 38, borderRadius: 10, background: 'var(--bg-secondary)',
             color: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
             <ShieldAlert size={20} />
