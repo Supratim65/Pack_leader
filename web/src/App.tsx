@@ -112,6 +112,9 @@ function MainCockpit() {
   );
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
     const handlePopState = () => {
       const parsed = parseRouteFromLocation();
       setActiveTabState(parsed.tab);
@@ -123,6 +126,17 @@ function MainCockpit() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, [setSelectedTripId]);
+
+  useEffect(() => {
+    const scrollToTop = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    scrollToTop();
+    const raf = requestAnimationFrame(scrollToTop);
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab, isLoading, isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
