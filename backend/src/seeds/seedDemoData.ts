@@ -19,49 +19,72 @@ export async function seedDemoData(): Promise<void> {
     SosAlert.deleteMany({}),
   ]);
 
-  const salt = await bcrypt.genSalt(10);
-  const passwordHash = await bcrypt.hash('password123', salt);
+  await ensureDemoSeeded();
+}
 
-  console.log('👤 Creating Demo Travelers & Riders...');
-  const users = await User.create([
-    {
-      name: 'Supratim "Captain" Banerjee',
-      email: 'maverick@packleader.app',
-      passwordHash,
-      preferredTravelMode: TravelMode.MOTORCYCLE,
-      emergencyContacts: [
-        { name: 'Riya Banerjee', phone: '+91 98300 11223', relationship: 'Family' },
-      ],
-    },
-    {
-      name: 'Aarav "Sweeper" Sen',
-      email: 'valkyrie@packleader.app',
-      passwordHash,
-      preferredTravelMode: TravelMode.MOTORCYCLE,
-      emergencyContacts: [
-        { name: 'Vikram Sen', phone: '+91 98301 44556', relationship: 'Brother' },
-      ],
-    },
-    {
-      name: 'Kabir "Navigator" Roy',
-      email: 'ghost@packleader.app',
-      passwordHash,
-      preferredTravelMode: TravelMode.ROAD_TRIP,
-      emergencyContacts: [
-        { name: 'Meera Roy', phone: '+91 98302 77889', relationship: 'Spouse' },
-      ],
-    },
-    {
-      name: 'Ananya "Spark" Das',
-      email: 'spark@packleader.app',
-      passwordHash,
-      preferredTravelMode: TravelMode.FAMILY,
-      emergencyContacts: [
-        { name: 'Subrata Das', phone: '+91 98303 99001', relationship: 'Father' },
-      ],
-    },
-  ]);
+/**
+ * Idempotent seed check for production / hosted startups.
+ * Ensures demo accounts & sample trips exist without deleting existing user data.
+ */
+export async function ensureDemoSeeded(): Promise<void> {
+  const demoEmails = [
+    'maverick@packleader.app',
+    'valkyrie@packleader.app',
+    'ghost@packleader.app',
+    'spark@packleader.app',
+  ];
 
+  const existingUsers = await User.find({ email: { $in: demoEmails } });
+  const existingByEmail = new Map(existingUsers.map((u) => [u.email, u]));
+
+  if (existingUsers.length < demoEmails.length) {
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash('password123', salt);
+    const templates = [
+      {
+        name: 'Supratim "Captain" Banerjee',
+        email: 'maverick@packleader.app',
+        preferredTravelMode: TravelMode.MOTORCYCLE,
+        emergencyContacts: [{ name: 'Riya Banerjee', phone: '+91 98300 11223', relationship: 'Family' }],
+      },
+      {
+        name: 'Aarav "Sweeper" Sen',
+        email: 'valkyrie@packleader.app',
+        preferredTravelMode: TravelMode.MOTORCYCLE,
+        emergencyContacts: [{ name: 'Vikram Sen', phone: '+91 98301 44556', relationship: 'Brother' }],
+      },
+      {
+        name: 'Kabir "Navigator" Roy',
+        email: 'ghost@packleader.app',
+        preferredTravelMode: TravelMode.ROAD_TRIP,
+        emergencyContacts: [{ name: 'Meera Roy', phone: '+91 98302 77889', relationship: 'Spouse' }],
+      },
+      {
+        name: 'Ananya "Spark" Das',
+        email: 'spark@packleader.app',
+        preferredTravelMode: TravelMode.FAMILY,
+        emergencyContacts: [{ name: 'Subrata Das', phone: '+91 98303 99001', relationship: 'Father' }],
+      },
+    ];
+
+    for (const tpl of templates) {
+      if (!existingByEmail.has(tpl.email)) {
+        const created = await User.create({ ...tpl, passwordHash });
+        existingByEmail.set(tpl.email, created);
+      }
+    }
+
+    console.log('👤 Seeded missing demo accounts for Instant Demo Access');
+  }
+
+  const allDemoUsers = demoEmails.map((email) => existingByEmail.get(email)!);
+  const existingDemoTrip = await Trip.findOne({ inviteCode: { $in: ['KOL101', 'HIM202'] } });
+  if (!existingDemoTrip && allDemoUsers.length === 4) {
+    await seedDemoTripsAndExtras(allDemoUsers);
+  }
+}
+
+async function seedDemoTripsAndExtras(users: Awaited<ReturnType<typeof User.create>>) {
   const [captain, sweeper, navigator, spark] = users;
 
   console.log('🗺️ Creating Preset Indian Bike Expeditions...');

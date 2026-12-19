@@ -15,11 +15,22 @@ export const API_BASE_URL = rawApiBase
  */
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+export function extractApiErrorMessage(err: unknown, fallback = 'Request failed'): string {
+  const axiosErr = err as AxiosError<{ error?: string; message?: string }>;
+  const serverMsg = axiosErr?.response?.data?.error || axiosErr?.response?.data?.message;
+  if (serverMsg) return serverMsg;
+  if (axiosErr?.code === 'ECONNABORTED') {
+    return 'Server is waking up — please try again in a few seconds.';
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
 
 /**
  * Request interceptor: attach auth token from localStorage if available.

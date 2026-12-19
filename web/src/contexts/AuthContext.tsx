@@ -67,12 +67,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const currentUser = await fetchCurrentUser();
       setUser(currentUser);
       setIsAuthenticated(true);
-    } catch (err) {
-      console.warn('[AuthContext] Token expired or invalid:', err);
-      localStorage.removeItem(AUTH_TOKEN_KEY);
-      setToken(null);
-      setUser(null);
-      setIsAuthenticated(false);
+    } catch (err: any) {
+      console.warn('[AuthContext] Failed to verify session:', err);
+      const status = err?.response?.status;
+      if (status === 401 || !localStorage.getItem(AUTH_TOKEN_KEY)) {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        setToken(null);
+        setUser(null);
+        setIsAuthenticated(false);
+      } else {
+        // Transient network / cold-start failure: keep token so user can retry without losing auth
+        setIsAuthenticated(false);
+      }
     }
   }, []);
 

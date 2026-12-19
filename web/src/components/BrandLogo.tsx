@@ -2,7 +2,7 @@ import React from 'react';
 
 interface BrandLogoProps {
   variant?: 'full' | 'sidebar' | 'icon';
-  theme?: 'dark' | 'light';
+  theme?: 'dark' | 'light' | 'auto';
   size?: number;
   subtitle?: string;
 }
@@ -14,14 +14,17 @@ interface BrandLogoProps {
  */
 export function BrandLogo({
   variant = 'full',
-  theme = 'dark',
+  theme = 'auto',
   size = 40,
   subtitle,
 }: BrandLogoProps) {
-  const titleColor = theme === 'dark' ? '#F5F7FA' : '#0B1018';
-  const mutedColor = theme === 'dark' ? '#A0AAB8' : '#475569';
-  const pinFill = theme === 'dark' ? '#151F2C' : '#FFF7ED';
-  const peakStroke = theme === 'dark' ? '#F5F7FA' : '#0B1018';
+  const titleColor =
+    theme === 'dark' ? '#F5F7FA' : theme === 'light' ? '#0B1018' : 'var(--text-primary)';
+  const mutedColor =
+    theme === 'dark' ? '#A0AAB8' : theme === 'light' ? '#475569' : 'var(--text-secondary)';
+  const emblemLight = theme === 'light';
+  const pinFill = emblemLight ? '#FFF7ED' : '#151F2C';
+  const peakStroke = emblemLight ? '#0B1018' : '#F5F7FA';
 
   const emblem = (
     <svg
@@ -39,8 +42,8 @@ export function BrandLogo({
         width="60"
         height="60"
         rx="16"
-        fill={theme === 'dark' ? '#0B1018' : '#FFFFFF'}
-        stroke={theme === 'dark' ? '#283647' : '#E2E8F0'}
+        fill={emblemLight ? '#FFFFFF' : '#0B1018'}
+        stroke={emblemLight ? '#E2E8F0' : '#283647'}
         strokeWidth="2"
       />
       {/* Pin Contour */}

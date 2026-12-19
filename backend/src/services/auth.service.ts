@@ -5,6 +5,14 @@ import { env } from '../config/environment';
 import { User } from '../models/User';
 import { AppError } from '../middleware/error-handler';
 import { IJwtPayload } from '../middleware/auth';
+import { ensureDemoSeeded } from '../seeds/seedDemoData';
+
+const DEMO_EMAILS = new Set([
+  'maverick@packleader.app',
+  'valkyrie@packleader.app',
+  'ghost@packleader.app',
+  'spark@packleader.app',
+]);
 
 /**
  * Generate a JWT token for the user.
@@ -52,7 +60,12 @@ export class AuthService {
    * Authenticate a user with email and password.
    */
   async login(credentials: IUserLogin): Promise<IAuthResponse> {
-    const user = await User.findByEmailWithPassword(credentials.email);
+    const normalizedEmail = credentials.email.toLowerCase().trim();
+    let user = await User.findByEmailWithPassword(normalizedEmail);
+    if (!user && DEMO_EMAILS.has(normalizedEmail)) {
+      await ensureDemoSeeded();
+      user = await User.findByEmailWithPassword(normalizedEmail);
+    }
     if (!user) {
       throw new AppError('Invalid email or password', 401);
     }

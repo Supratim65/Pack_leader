@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AppShell, NavTab } from './components/Navbar';
 import { BrandLogo } from './components/BrandLogo';
@@ -18,16 +18,111 @@ import { connectSocket } from './services/socket.service';
 import { fetchMyTrips, joinTripByCode } from './services/trip.api';
 import { TripStatus } from '@packleader/shared';
 
+const SELECTED_TRIP_STORAGE_KEY = 'packleader_selected_trip_id';
+const ACTIVE_TAB_STORAGE_KEY = 'packleader_active_tab';
+
+const TAB_TO_PATH: Record<NavTab, string> = {
+  dashboard: '/',
+  plan_ride: '/plan-ride',
+  trips: '/trips',
+  trip_room: '/trip-room',
+  map: '/map',
+  expenses: '/expenses',
+  safety: '/safety',
+  profile: '/profile',
+};
+
+function parseRouteFromLocation(): { tab: NavTab; tripId: string | null } {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const savedTripId = localStorage.getItem(SELECTED_TRIP_STORAGE_KEY);
+
+  if (path.startsWith('/trip-room')) {
+    const tripSegment = path.slice('/trip-room'.length).replace(/^\/+/, '');
+    return { tab: 'trip_room', tripId: tripSegment || savedTripId };
+  }
+
+  const matchedTab = (Object.keys(TAB_TO_PATH) as NavTab[]).find(
+    (tab) => TAB_TO_PATH[tab] === path
+  );
+  if (matchedTab) {
+    return { tab: matchedTab, tripId: savedTripId };
+  }
+
+  const savedTab = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY) as NavTab | null;
+  if (savedTab && savedTab in TAB_TO_PATH) {
+    return { tab: savedTab, tripId: savedTripId };
+  }
+  return { tab: 'dashboard', tripId: savedTripId };
+}
+
+function buildPathForState(tab: NavTab, tripId: string | null): string {
+  if (tab === 'trip_room' && tripId) {
+    return `/trip-room/${encodeURIComponent(tripId)}`;
+  }
+  return TAB_TO_PATH[tab] || '/';
+}
+
 function MainCockpit() {
   const { isAuthenticated, isLoading } = useAuth();
-  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
-  const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
+  const initialRoute = parseRouteFromLocation();
+  const [activeTab, setActiveTabState] = useState<NavTab>(initialRoute.tab);
+  const [selectedTripId, setSelectedTripIdState] = useState<string | null>(initialRoute.tripId);
   const [isSosOpen, setIsSosOpen] = useState(false);
   const [isQuickAlertOpen, setIsQuickAlertOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
+
+  const setSelectedTripId = useCallback((id: string | null) => {
+    setSelectedTripIdState(id);
+    if (id) {
+      localStorage.setItem(SELECTED_TRIP_STORAGE_KEY, id);
+    } else {
+      localStorage.removeItem(SELECTED_TRIP_STORAGE_KEY);
+    }
+  }, []);
+
+  const navigate = useCallback(
+    (nextTab: NavTab, tripIdOverride?: string | null, replace = false) => {
+      const nextTripId = tripIdOverride !== undefined ? tripIdOverride : selectedTripId;
+      if (tripIdOverride !== undefined) {
+        setSelectedTripId(tripIdOverride);
+      }
+      setActiveTabState(nextTab);
+      localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, nextTab);
+
+      const targetPath = buildPathForState(nextTab, nextTripId);
+      if (window.location.pathname !== targetPath || window.location.search) {
+        if (replace) {
+          window.history.replaceState(null, '', targetPath);
+        } else {
+          window.history.pushState(null, '', targetPath);
+        }
+      }
+    },
+    [selectedTripId, setSelectedTripId]
+  );
+
+  const setActiveTab = useCallback(
+    (tab: NavTab) => {
+      navigate(tab);
+    },
+    [navigate]
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseRouteFromLocation();
+      setActiveTabState(parsed.tab);
+      if (parsed.tripId) {
+        setSelectedTripId(parsed.tripId);
+      }
+      localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, parsed.tab);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [setSelectedTripId]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -43,16 +138,27 @@ function MainCockpit() {
     if (joinCode && joinCode.trim().length === 6) {
       joinTripByCode(joinCode.trim())
         .then((joinedTrip) => {
-          setSelectedTripId(joinedTrip.id);
-          setActiveTab('trip_room');
-          window.history.replaceState({}, document.title, window.location.pathname);
+          navigate('trip_room', joinedTrip.id, true);
         })
         .catch(() => {});
-    } else if (!selectedTripId) {
+    } else {
       fetchMyTrips()
         .then((list) => {
+          const currentMatches = selectedTripId && list.some((t) => t.id === selectedTripId);
+          if (currentMatches) return;
+
           const active = list.find((t) => t.status === TripStatus.ACTIVE) || list[0];
-          if (active) setSelectedTripId(active.id);
+          if (active) {
+            setSelectedTripId(active.id);
+            if (activeTab === 'trip_room') {
+              navigate('trip_room', active.id, true);
+            }
+          } else {
+            setSelectedTripId(null);
+            if (activeTab === 'trip_room') {
+              navigate('trips', null, true);
+            }
+          }
         })
         .catch(() => {});
     }
@@ -103,10 +209,7 @@ function MainCockpit() {
           <DashboardPage
             setActiveTab={setActiveTab}
             onOpenPlanRide={() => setActiveTab('plan_ride')}
-            onOpenTripRoom={(id) => {
-              setSelectedTripId(id);
-              setActiveTab('trip_room');
-            }}
+            onOpenTripRoom={(id) => navigate('trip_room', id)}
             onOpenSos={() => setIsSosOpen(true)}
             onOpenQuickAlert={() => setIsQuickAlertOpen(true)}
           />
@@ -115,19 +218,13 @@ function MainCockpit() {
         {activeTab === 'plan_ride' && (
           <PlanRidePage
             onBack={() => setActiveTab('dashboard')}
-            onTripCreated={(newTripId) => {
-              setSelectedTripId(newTripId);
-              setActiveTab('trip_room');
-            }}
+            onTripCreated={(newTripId) => navigate('trip_room', newTripId)}
           />
         )}
 
         {activeTab === 'trips' && (
           <TripsPage
-            onSelectTrip={(id) => {
-              setSelectedTripId(id);
-              setActiveTab('trip_room');
-            }}
+            onSelectTrip={(id) => navigate('trip_room', id)}
             onOpenPlanRide={() => setActiveTab('plan_ride')}
             showCreateModal={showCreateModal}
             setShowCreateModal={setShowCreateModal}
@@ -136,16 +233,21 @@ function MainCockpit() {
           />
         )}
 
-        {activeTab === 'trip_room' && selectedTripId && (
-          <TripRoomPage
-            tripId={selectedTripId}
-            onBack={() => setActiveTab('dashboard')}
-            onOpenSos={(tId) => {
-              setSelectedTripId(tId);
-              setIsSosOpen(true);
-            }}
-          />
-        )}
+        {activeTab === 'trip_room' &&
+          (selectedTripId ? (
+            <TripRoomPage
+              tripId={selectedTripId}
+              onBack={() => setActiveTab('dashboard')}
+              onOpenSos={(tId) => {
+                setSelectedTripId(tId);
+                setIsSosOpen(true);
+              }}
+            />
+          ) : (
+            <div className="pl-page-wrap" style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
+              Loading Expedition Room...
+            </div>
+          ))}
 
         {activeTab === 'map' && (
           <MapPage

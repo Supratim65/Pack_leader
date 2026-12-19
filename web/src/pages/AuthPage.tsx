@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth, TravelPersona, personaToTravelMode } from '../contexts/AuthContext';
+import { extractApiErrorMessage } from '../config/api';
 import { BrandLogo } from '../components/BrandLogo';
 import {
   LogIn,
@@ -77,7 +78,7 @@ export function AuthPage() {
         });
       }
     } catch (err: any) {
-      setError(err.message || 'Authentication failed. Check your credentials or backend connection.');
+      setError(extractApiErrorMessage(err, 'Authentication failed. Check your credentials or backend connection.'));
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export function AuthPage() {
     try {
       await signIn({ email: demoEmail, password: 'password123' });
     } catch (err: any) {
-      setError(err.message || 'Demo login failed.');
+      setError(extractApiErrorMessage(err, 'Demo login failed.'));
     } finally {
       setLoading(false);
     }
@@ -315,8 +316,9 @@ export function AuthPage() {
                 exit={{ opacity: 0 }}
                 style={{
                   background: 'var(--danger-tint)',
-                  border: '1px solid rgba(240, 68, 68, 0.4)',
-                  color: '#FCA5A5',
+                  border: '1px solid rgba(240, 68, 68, 0.45)',
+                  color: '#B91C1C',
+                  fontWeight: 600,
                   padding: '10px 13px',
                   borderRadius: 8,
                   fontSize: 13,

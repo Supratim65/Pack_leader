@@ -4,6 +4,7 @@ import { env, validateEnvironment } from './config/environment';
 import { connectDatabase, disconnectDatabase } from './config/database';
 import { initializeFirebase } from './config/firebase';
 import { initializeSocket } from './socket';
+import { ensureDemoSeeded } from './seeds/seedDemoData';
 import { logger } from './utils/logger';
 
 /**
@@ -28,6 +29,11 @@ async function startServer(): Promise<void> {
 
     // Connect to MongoDB
     await connectDatabase();
+
+    // Ensure Instant Demo accounts & preset routes exist on hosted/empty databases
+    ensureDemoSeeded().catch((seedErr) => {
+      logger.warn('Auto demo seed skipped:', seedErr);
+    });
 
     // Start listening
     httpServer.listen(env.port, () => {
