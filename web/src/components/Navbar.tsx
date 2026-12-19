@@ -11,6 +11,8 @@ import {
   Zap,
   LogOut,
   Radio,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth, TravelPersona } from '../contexts/AuthContext';
 import { BrandLogo } from './BrandLogo';
@@ -55,7 +57,7 @@ export function AppShell({
   socketConnected,
   children,
 }: ShellNavProps) {
-  const { user, logout, travelPersona, setTravelPersona } = useAuth();
+  const { user, logout, travelPersona, setTravelPersona, theme, toggleTheme } = useAuth();
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Command Center', icon: <LayoutDashboard size={18} /> },
@@ -235,6 +237,17 @@ export function AppShell({
               <Radio size={13} color={socketConnected ? '#25C47A' : '#FF8A00'} />
               <span>{socketConnected ? 'Telemetry Ready' : 'Connecting...'}</span>
             </div>
+
+            <button
+              onClick={toggleTheme}
+              className="btn btn-secondary"
+              style={{ padding: '7px 11px', fontSize: 12.5 }}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle dark or light theme"
+            >
+              {theme === 'dark' ? <Sun size={14} color="var(--primary)" /> : <Moon size={14} color="var(--primary)" />}
+              <span className="pl-hide-mobile">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
 
             <button
               onClick={onOpenQuickAlert}

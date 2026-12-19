@@ -34,38 +34,39 @@ export async function ensureDemoSeeded(): Promise<void> {
     'spark@packleader.app',
   ];
 
+  const templates = [
+    {
+      name: 'Supratim "Captain" Banerjee',
+      email: 'maverick@packleader.app',
+      preferredTravelMode: TravelMode.MOTORCYCLE,
+      emergencyContacts: [{ name: 'Emergency Contact', phone: 'xxxxxxxxxxx', relationship: 'Family' }],
+    },
+    {
+      name: 'Aarav "Sweeper" Sen',
+      email: 'valkyrie@packleader.app',
+      preferredTravelMode: TravelMode.MOTORCYCLE,
+      emergencyContacts: [{ name: 'Emergency Contact', phone: 'xxxxxxxxxxx', relationship: 'Brother' }],
+    },
+    {
+      name: 'Kabir "Navigator" Roy',
+      email: 'ghost@packleader.app',
+      preferredTravelMode: TravelMode.ROAD_TRIP,
+      emergencyContacts: [{ name: 'Emergency Contact', phone: 'xxxxxxxxxxx', relationship: 'Spouse' }],
+    },
+    {
+      name: 'Ananya "Spark" Das',
+      email: 'spark@packleader.app',
+      preferredTravelMode: TravelMode.FAMILY,
+      emergencyContacts: [{ name: 'Emergency Contact', phone: 'xxxxxxxxxxx', relationship: 'Father' }],
+    },
+  ];
+
   const existingUsers = await User.find({ email: { $in: demoEmails } });
   const existingByEmail = new Map(existingUsers.map((u) => [u.email, u]));
 
   if (existingUsers.length < demoEmails.length) {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash('password123', salt);
-    const templates = [
-      {
-        name: 'Supratim "Captain" Banerjee',
-        email: 'maverick@packleader.app',
-        preferredTravelMode: TravelMode.MOTORCYCLE,
-        emergencyContacts: [{ name: 'Riya Banerjee', phone: '+91 98300 11223', relationship: 'Family' }],
-      },
-      {
-        name: 'Aarav "Sweeper" Sen',
-        email: 'valkyrie@packleader.app',
-        preferredTravelMode: TravelMode.MOTORCYCLE,
-        emergencyContacts: [{ name: 'Vikram Sen', phone: '+91 98301 44556', relationship: 'Brother' }],
-      },
-      {
-        name: 'Kabir "Navigator" Roy',
-        email: 'ghost@packleader.app',
-        preferredTravelMode: TravelMode.ROAD_TRIP,
-        emergencyContacts: [{ name: 'Meera Roy', phone: '+91 98302 77889', relationship: 'Spouse' }],
-      },
-      {
-        name: 'Ananya "Spark" Das',
-        email: 'spark@packleader.app',
-        preferredTravelMode: TravelMode.FAMILY,
-        emergencyContacts: [{ name: 'Subrata Das', phone: '+91 98303 99001', relationship: 'Father' }],
-      },
-    ];
 
     for (const tpl of templates) {
       if (!existingByEmail.has(tpl.email)) {
@@ -76,6 +77,12 @@ export async function ensureDemoSeeded(): Promise<void> {
 
     console.log('👤 Seeded missing demo accounts for Instant Demo Access');
   }
+
+  // Mask any legacy seeded phone numbers on existing demo accounts
+  await User.updateMany(
+    { email: { $in: demoEmails }, 'emergencyContacts.phone': { $regex: /^\+91\s*9830/ } },
+    { $set: { 'emergencyContacts.$[].phone': 'xxxxxxxxxxx' } }
+  );
 
   const allDemoUsers = demoEmails.map((email) => existingByEmail.get(email)!);
   const existingDemoTrip = await Trip.findOne({ inviteCode: { $in: ['KOL101', 'HIM202'] } });

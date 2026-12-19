@@ -15,6 +15,8 @@ import {
   Navigation,
   Wallet,
   CheckCircle2,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 const TRAVEL_PERSONAS: {
@@ -52,7 +54,7 @@ const TRAVEL_PERSONAS: {
 ];
 
 export function AuthPage() {
-  const { signIn, signUp, travelPersona, setTravelPersona } = useAuth();
+  const { signIn, signUp, travelPersona, setTravelPersona, theme, toggleTheme } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
 
   const [email, setEmail] = useState('');
@@ -118,6 +120,24 @@ export function AuthPage() {
           'radial-gradient(circle at 18% 20%, rgba(255, 138, 0, 0.08) 0%, transparent 45%), radial-gradient(circle at 82% 82%, rgba(61, 131, 185, 0.09) 0%, transparent 45%)',
         pointerEvents: 'none',
       }} />
+
+      <div style={{
+        position: 'absolute',
+        top: 18,
+        right: 20,
+        zIndex: 5,
+      }}>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="btn btn-secondary"
+          style={{ padding: '7px 12px', fontSize: 12 }}
+          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        >
+          {theme === 'dark' ? <Sun size={14} color="var(--primary)" /> : <Moon size={14} color="var(--primary)" />}
+          <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+        </button>
+      </div>
 
       <div style={{
         width: '100%',

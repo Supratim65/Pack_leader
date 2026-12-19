@@ -4,15 +4,19 @@ import { AUTH_TOKEN_KEY } from '../config/api';
 import { fetchCurrentUser, loginUser, logoutUser, registerUser } from '../services/auth.api';
 
 export type TravelPersona = 'solo' | 'friends_family' | 'group';
+export type AppTheme = 'light' | 'dark';
 
 const TRAVEL_PERSONA_KEY = 'packleader_travel_persona';
 const GMAPS_KEY_STORAGE = 'packleader_google_maps_api_key';
+const THEME_STORAGE_KEY = 'packleader_theme';
 
 interface AuthContextType {
   user: IUser | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  theme: AppTheme;
+  toggleTheme: () => void;
   travelPersona: TravelPersona;
   setTravelPersona: (mode: TravelPersona) => void;
   googleMapsApiKey: string;
@@ -51,6 +55,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [googleMapsApiKey, setGoogleMapsApiKeyState] = useState<string>(
     () => localStorage.getItem(GMAPS_KEY_STORAGE) || ''
   );
+  const [theme, setThemeState] = useState<AppTheme>(() => {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const setTravelPersona = useCallback((mode: TravelPersona) => {
     setTravelPersonaState(mode);
@@ -134,6 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         isAuthenticated,
         isLoading,
+        theme,
+        toggleTheme,
         travelPersona,
         setTravelPersona,
         googleMapsApiKey,

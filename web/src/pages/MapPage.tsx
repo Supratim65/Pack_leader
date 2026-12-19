@@ -161,87 +161,63 @@ export function MapPage({ selectedTripId, onOpenSos, onOpenQuickAlert }: MapPage
 
     map.fitBounds(line.getBounds(), { padding: [45, 45] });
 
-    const p1 = coords[Math.min(2, coords.length - 1)];
-    const p2 = coords[Math.min(3, coords.length - 1)] || p1;
+    const p1 = coords[0];
+    const p2 = coords[Math.min(1, coords.length - 1)] || p1;
 
-    const demoMembers: IMemberLocationState[] = [
-      {
-        userId: 'demo-leader',
-        name: 'Supratim (Captain)',
-        role: UserRole.LEADER,
-        latitude: p2.latitude,
-        longitude: p2.longitude,
-        heading: 295,
-        speed: 62,
-        batteryLevel: 94,
-        distanceToLeaderMeters: 0,
-        isStale: false,
-        isConnected: true,
-        lastUpdated: new Date().toISOString(),
-        lastSeenTimestamp: Date.now(),
-        etaMinutes: 215,
-      },
-      {
-        userId: 'demo-nav',
-        name: 'Kabir (Navigator)',
-        role: UserRole.NAVIGATOR,
-        latitude: p2.latitude - 0.03,
-        longitude: p2.longitude + 0.04,
-        heading: 295,
-        speed: 60,
-        batteryLevel: 88,
-        distanceToLeaderMeters: 42,
-        isStale: false,
-        isConnected: true,
-        lastUpdated: new Date().toISOString(),
-        lastSeenTimestamp: Date.now(),
-        etaMinutes: 218,
-      },
-      {
-        userId: 'demo-member',
-        name: 'Ananya (Rider)',
-        role: UserRole.MEMBER,
-        latitude: p1.latitude + 0.04,
-        longitude: p1.longitude - 0.05,
-        heading: 295,
-        speed: 58,
-        batteryLevel: 82,
-        distanceToLeaderMeters: 85,
-        isStale: false,
-        isConnected: true,
-        lastUpdated: new Date().toISOString(),
-        lastSeenTimestamp: Date.now(),
-        etaMinutes: 221,
-      },
-      {
-        userId: 'demo-sweeper',
-        name: 'Aarav (Sweeper)',
-        role: UserRole.SWEEPER,
-        latitude: p1.latitude,
-        longitude: p1.longitude,
-        heading: 295,
-        speed: 56,
-        batteryLevel: 91,
-        distanceToLeaderMeters: 130,
-        isStale: false,
-        isConnected: true,
-        lastUpdated: new Date().toISOString(),
-        lastSeenTimestamp: Date.now(),
-        etaMinutes: 224,
-      },
-    ];
+    const realMembers: IMemberLocationState[] =
+      activeTrip?.members && activeTrip.members.length > 0
+        ? activeTrip.members.map((m, idx) => {
+            const pt = idx === 0 ? p2 : p1;
+            const offset = idx * 0.015;
+            return {
+              userId: m.userId,
+              name: m.name,
+              role: m.role,
+              latitude: pt.latitude - offset,
+              longitude: pt.longitude + offset,
+              heading: 295,
+              speed: idx === 0 ? 60 : Math.max(48, 58 - idx * 2),
+              batteryLevel: 94 - idx * 3,
+              distanceToLeaderMeters: idx * 45,
+              isStale: false,
+              isConnected: true,
+              lastUpdated: new Date().toISOString(),
+              lastSeenTimestamp: Date.now(),
+              etaMinutes: 215 + idx * 3,
+            };
+          })
+        : user
+          ? [
+              {
+                userId: user.id,
+                name: user.name,
+                role: UserRole.LEADER,
+                latitude: p2.latitude,
+                longitude: p2.longitude,
+                heading: 295,
+                speed: 60,
+                batteryLevel: 94,
+                distanceToLeaderMeters: 0,
+                isStale: false,
+                isConnected: true,
+                lastUpdated: new Date().toISOString(),
+                lastSeenTimestamp: Date.now(),
+                etaMinutes: 215,
+              },
+            ]
+          : [];
 
-    updateMapMarkers(demoMembers);
+    updateMapMarkers(realMembers);
     setPackSummary({
-      tripId: activeTrip?.id || 'demo-trip',
-      packStatus: 'tight',
-      totalMembersCount: demoMembers.length,
-      activeMembersCount: demoMembers.length,
-      maxSpreadMeters: 130,
-      leaderToSweeperDistanceMeters: 130,
-      members: demoMembers,
+      tripId: activeTrip?.id || 'active-trip',
+      packStatus: realMembers.length > 1 ? 'tight' : 'tight',
+      totalMembersCount: realMembers.length,
+      activeMembersCount: realMembers.length,
+      maxSpreadMeters: realMembers.length > 1 ? (realMembers.length - 1) * 45 : 0,
+      leaderToSweeperDistanceMeters: realMembers.length > 1 ? (realMembers.length - 1) * 45 : 0,
+      members: realMembers,
     });
-  }, [activeTrip, getTripRouteCoords]);
+  }, [activeTrip, user, getTripRouteCoords]);
 
   const toggleTracking = useCallback(async () => {
     if (!activeTrip || !user) return;

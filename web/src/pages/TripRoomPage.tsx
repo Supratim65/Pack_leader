@@ -67,13 +67,7 @@ interface LivePinState {
   progressIndex: number;
 }
 
-const DEMO_SQUAD_NAMES = [
-  { name: 'Aarav Sen', role: UserRole.SWEEPER, avatar: '🛡️', color: '#3D83B9' },
-  { name: 'Kabir Roy', role: UserRole.NAVIGATOR, avatar: '🧭', color: '#25C47A' },
-  { name: 'Ananya Das', role: UserRole.MEMBER, avatar: '🏍️', color: '#FF9D24' },
-  { name: 'Rohan Verma', role: UserRole.MEMBER, avatar: '🏍️', color: '#6DB3E8' },
-  { name: 'Priya Nair', role: UserRole.MEMBER, avatar: '🏍️', color: '#A0AAB8' },
-];
+const ROLE_COLORS = ['#FF8A00', '#3D83B9', '#25C47A', '#FF9D24', '#6DB3E8'];
 
 export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
   const { user } = useAuth();
@@ -180,7 +174,7 @@ export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
   };
 
   const buildCrewRoster = useCallback((t: ITrip) => {
-    const baseMembers = (t.members || []).map((m, idx) => ({
+    return (t.members || []).map((m, idx) => ({
       id: m.userId,
       name: m.name,
       role: m.role,
@@ -203,30 +197,8 @@ export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
             ? '#3D83B9'
             : m.role === UserRole.NAVIGATOR
               ? '#25C47A'
-              : DEMO_SQUAD_NAMES[idx % DEMO_SQUAD_NAMES.length].color,
+              : ROLE_COLORS[idx % ROLE_COLORS.length],
     }));
-
-    const targetCount = Math.max(baseMembers.length, t.plannedMemberCount || baseMembers.length);
-    const fullList = [...baseMembers];
-
-    let demoIdx = 0;
-    while (fullList.length < targetCount && demoIdx < DEMO_SQUAD_NAMES.length) {
-      const sample = DEMO_SQUAD_NAMES[demoIdx];
-      if (!fullList.some((x) => x.name === sample.name)) {
-        fullList.push({
-          id: `crew-slot-${demoIdx}`,
-          name: `${sample.name} (Crew)`,
-          role: sample.role,
-          isLeader: false,
-          joined: true,
-          avatar: t.vehicleType === 'car' && sample.avatar === '🏍️' ? '🚗' : sample.avatar,
-          color: sample.color,
-        });
-      }
-      demoIdx++;
-    }
-
-    return fullList;
   }, []);
 
   useEffect(() => {
@@ -720,7 +692,10 @@ export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <h2 style={{ fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
                   <Users size={15} color="#FF8A00" />
-                  <span>Crew Roster ({crewRoster.length})</span>
+                  <span>
+                    Crew Roster ({crewRoster.length}
+                    {(trip.plannedMemberCount || 0) > crewRoster.length ? ` / ${trip.plannedMemberCount}` : ''})
+                  </span>
                 </h2>
                 {isLeader && (
                   <button onClick={handleAddMemberSlot} className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 11 }}>
@@ -777,6 +752,18 @@ export function TripRoomPage({ tripId, onBack, onOpenSos }: TripRoomPageProps) {
                     </div>
                   );
                 })}
+                {(trip.plannedMemberCount || 0) > crewRoster.length && (
+                  <div style={{
+                    padding: '8px 11px',
+                    borderRadius: 10,
+                    border: '1px dashed var(--border-color)',
+                    fontSize: 11.5,
+                    color: 'var(--text-secondary)',
+                  }}>
+                    {(trip.plannedMemberCount || 0) - crewRoster.length} open slot(s) — share invite code{' '}
+                    <strong style={{ color: 'var(--primary)' }}>{trip.inviteCode}</strong> for riders to join.
+                  </div>
+                )}
               </div>
             </div>
 
